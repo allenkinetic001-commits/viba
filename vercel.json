@@ -1,7 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "outputDirectory": "public",
+  "installCommand": "",
+  "buildCommand": "rm -rf dist && mkdir -p dist && cp index.html dist/index.html",
+  "outputDirectory": "dist",
   "headers": [
     {
       "source": "/(.*)",
