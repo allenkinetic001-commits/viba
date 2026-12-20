@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>viba</title>
+<title>viba</title><meta name="description" content="Mobile fintech app for wallet balance, transfers, savings, loans, bill payments, and rewards."><meta property="og:title" content="viba"><meta property="og:description" content="Mobile fintech app for wallet balance, transfers, savings, loans, bill payments, and rewards."><meta property="og:type" content="website">
 <meta name="claude:search" content="Mobile fintech home screen for viba, a Nigerian-style money app. Shows wallet balance, transfers, savings, loans, bill payments, rewards and a bottom tab bar. Green theme with a tank-wagon logo. Similar to PalmPay or OPay.">
 <meta name="viba-api" content="demo">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -19,7 +19,7 @@ body{background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',syste
 @media(min-width:500px){body{padding:24px 0;background:#dfeee5}.app{height:min(900px,100%);align-self:center;border-radius:32px;background:var(--bg);box-shadow:0 20px 60px rgba(10,60,30,.18);overflow:hidden}}
 header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .av{width:42px;height:42px;border-radius:50%;background:var(--tint2);display:grid;place-items:center}
-.av svg{width:26px;height:26px}
+.av svg{width:30px;height:24px;display:block}
 .hi{font-weight:700;font-size:17px;flex:1}
 .ib{width:38px;height:38px;border:0;background:none;color:var(--ink);position:relative;display:grid;place-items:center;cursor:pointer;border-radius:50%}
 .ib svg{width:23px;height:23px}
@@ -137,9 +137,11 @@ nav{flex:none;position:relative;z-index:6;background:var(--card);border-top:1px 
 .tx:last-child{border:0}.tx small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .tx strong{white-space:nowrap}.tx .s{font-size:12px;font-weight:700;color:var(--g-d)}.tx .s.bad{color:var(--red)}
 .emp{text-align:center;color:var(--mute);padding:24px 0}
-#login{position:absolute;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:24px 22px calc(24px + env(safe-area-inset-bottom,0px));overflow-y:auto}
+#login{position:absolute;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;padding:24px 22px calc(24px + env(safe-area-inset-bottom,0px));overflow-y:auto}
+#login>div{margin:auto 0;width:100%}
 #login.gone{display:none}
 .lgo{width:84px;height:68px;display:block;margin:0 auto 4px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .lgo,:root:not([data-theme="light"]) .av svg{filter:drop-shadow(0 0 1px rgba(255,255,255,.55))}}:root[data-theme="dark"] .lgo,:root[data-theme="dark"] .av svg{filter:drop-shadow(0 0 1px rgba(255,255,255,.55))}
 .lw{font-size:40px;font-weight:800;text-align:center;color:var(--g);letter-spacing:-1px}
 .ls{text-align:center;color:var(--mute);margin:4px 0 20px;font-weight:500}
 .tbs{display:flex;background:var(--tint);border-radius:30px;padding:4px;margin-bottom:18px}
@@ -150,6 +152,48 @@ nav{flex:none;position:relative;z-index:6;background:var(--card);border-top:1px 
 .gap{height:14px}
 .rw{display:flex;gap:8px;margin-bottom:12px}.rw .go{padding:11px 6px;font-size:13.5px;margin:0}
 .tx strong.pass{color:var(--g-d)}.tx strong.fail{color:var(--red);font-size:12.5px;white-space:normal;text-align:right}
+.mk-card{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.mk-card.hero{background:linear-gradient(135deg,#0a3d1e,#0fa84a);color:#fff;border:0}
+.mk-card.hero small{opacity:.82;color:#fff}
+.mk-card.tint{background:var(--tint);border-color:var(--tint2)}
+.mk-big{font-size:28px;font-weight:800;letter-spacing:-.5px;margin:4px 0}
+.mk-sub{font-size:13px;color:var(--mute);line-height:1.45}
+.mk-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.mk-row:last-child{border:0;padding-bottom:2px}
+.mk-row h5{font-size:14.5px;font-weight:700;margin-bottom:2px}
+.mk-row small{font-size:12.5px;color:var(--mute);display:block;line-height:1.35}
+.mk-row button.mini{border:0;background:var(--tint);color:var(--g-d);font:inherit;font-weight:700;font-size:12.5px;padding:7px 12px;border-radius:20px;cursor:pointer;white-space:nowrap}
+.mk-row button.mini.pri{background:var(--g);color:#fff}
+.mk-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.mk-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.mk-tile{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center;cursor:pointer;font:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px}
+.mk-tile:active{transform:scale(.97)}
+.mk-tile i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--tint);color:var(--g-d);font-style:normal;font-size:18px}
+.mk-tile span{font-size:12px;font-weight:600;line-height:1.2}
+.mk-stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.mk-stat>div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
+.mk-stat b{display:block;font-size:15px;font-weight:800;color:var(--ink)}
+.mk-stat small{font-size:11px;color:var(--mute)}
+.mk-bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.mk-bar>i{display:block;height:100%;background:var(--g);border-radius:99px}
+.mk-tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--tint2);color:var(--g-d)}
+.mk-tag.gold{background:#fef3c7;color:#b45309}
+.mk-tag.red{background:#fee2e2;color:#b91c1c}
+.mk-tog{position:relative;width:44px;height:26px;border-radius:99px;border:0;background:var(--line);cursor:pointer;flex:none;transition:background .2s}
+.mk-tog::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.mk-tog.on{background:var(--g)}.mk-tog.on::after{transform:translateX(18px)}
+.vcard{background:linear-gradient(135deg,#072c16 0%,#0d5c2b 58%,#1de354 140%);color:#fff;border-radius:20px;padding:18px;margin-bottom:12px;position:relative;overflow:hidden;box-shadow:0 12px 24px -10px rgba(10,61,30,.45)}
+.vcard.frozen{filter:grayscale(.75);opacity:.85}
+.vcard .vt{display:flex;justify-content:space-between;align-items:center;font-weight:800;letter-spacing:.3px}
+.vcard .vchip{width:34px;height:24px;border-radius:6px;background:linear-gradient(135deg,#fde68a,#f59e0b);margin:16px 0 12px}
+.vcard .vnum{font-size:18px;font-weight:700;letter-spacing:2px;margin-bottom:14px;font-variant-numeric:tabular-nums}
+.vcard .vb{display:flex;justify-content:space-between;align-items:flex-end;font-size:12px;opacity:.9}
+.vcard .vb strong{display:block;font-size:13.5px;letter-spacing:.4px;margin-top:2px}
+.mk-code{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1.5px dashed var(--g);border-radius:14px;padding:10px 14px;margin:10px 0;font-weight:800;letter-spacing:1.2px;color:var(--g-d)}
+.mk-code button{border:0;background:var(--g);color:#fff;font:inherit;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:20px;cursor:pointer;letter-spacing:0}
+.two>div{cursor:pointer}
+.two>div:active{transform:scale(.98)}
+.noti-dot{width:8px;height:8px;border-radius:50%;background:var(--g);flex:none;margin-right:8px;display:inline-block}
 </style>
 </head>
 <body>
@@ -188,11 +232,11 @@ nav{flex:none;position:relative;z-index:6;background:var(--card);border-top:1px 
 <div id="login"></div>
 <main class="scroll">
   <header>
-    <div class="av"><svg viewBox="0 0 100 80"><use href="#tank"/></svg></div>
+    <div class="av"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="24" viewBox="0 0 100 80" role="img" aria-label="viba logo"><rect x="43" y="6" width="14" height="10" rx="2" fill="#1de354"/><path d="M30 14h40c13 0 22 12 22 28s-9 24-22 24H30C17 66 8 58 8 42s9-28 22-28z" fill="#1de354"/><rect x="15" y="26" width="38" height="11" rx="5.5" fill="#fff"/><rect x="74" y="26" width="10" height="11" rx="5" fill="#fff"/><rect x="57" y="16" width="14" height="52" rx="2" fill="#222"/><rect x="60" y="22" width="8" height="3" fill="#1de354"/><rect x="60" y="31" width="8" height="3" fill="#1de354"/><rect x="60" y="40" width="8" height="3" fill="#1de354"/><rect x="60" y="49" width="8" height="3" fill="#1de354"/><rect x="4" y="66" width="92" height="7" rx="2" fill="#222"/><rect x="34" y="70" width="32" height="6" rx="2" fill="#222"/><circle cx="20" cy="73" r="7" fill="#222"/><circle cx="20" cy="73" r="3" fill="#fff"/><circle cx="80" cy="73" r="7" fill="#222"/><circle cx="80" cy="73" r="3" fill="#fff"/></svg></div>
     <div class="hi">Hi, ALLEN</div>
-    <button class="ib" aria-label="Support"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="2"/><rect x="17" y="13" width="4" height="6" rx="2"/><path d="M19 19c0 1.500-2 2.500-5 2.500"/></svg></button>
-    <button class="ib" aria-label="Security"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.500 3.400 8 8 9 4.600-1 8-4.500 8-9V6z"/><path d="m8.500 12 2.500 2.500 4.500-5" stroke-linecap="round"/></svg></button>
-    <button class="ib" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg><span class="badge">29</span></button>
+    <button class="ib" data-t="Support" aria-label="Support"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="2"/><rect x="17" y="13" width="4" height="6" rx="2"/><path d="M19 19c0 1.500-2 2.500-5 2.500"/></svg></button>
+    <button class="ib" data-t="Security" aria-label="Security"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.500 3.400 8 8 9 4.600-1 8-4.500 8-9V6z"/><path d="m8.500 12 2.500 2.500 4.500-5" stroke-linecap="round"/></svg></button>
+    <button class="ib" data-t="Notifications" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg><span class="badge" id="nbadge">29</span></button>
   </header>
 
   <section class="bal">
@@ -239,8 +283,8 @@ nav{flex:none;position:relative;z-index:6;background:var(--card);border-top:1px 
   </section>
 
   <section class="two">
-    <div><span class="hot">HOT</span><h4>Target Savings</h4><p>Save big this year-end</p></div>
-    <div><h4>CashBox</h4><p>Your balance earns for you daily</p></div>
+    <div role="button" tabindex="0" data-t="Savings"><span class="hot">HOT</span><h4>Target Savings</h4><p>Save big this year-end</p></div>
+    <div role="button" tabindex="0" data-t="Interest enabled"><h4>CashBox</h4><p>Your balance earns for you daily</p></div>
   </section>
 </main>
 
@@ -550,7 +594,7 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
   function renderLogin(mode) {
     var o = document.getElementById('login'); o.innerHTML = '';
     var box = el('div'); o.appendChild(box);
-    box.innerHTML = '<svg class="lgo" viewBox="0 0 100 80" aria-hidden="true"><use href="#tank"/></svg><div class="lw">viba</div>';
+    box.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="lgo" width="84" height="68" viewBox="0 0 100 80" aria-hidden="true"><rect x="43" y="6" width="14" height="10" rx="2" fill="#1de354"/><path d="M30 14h40c13 0 22 12 22 28s-9 24-22 24H30C17 66 8 58 8 42s9-28 22-28z" fill="#1de354"/><rect x="15" y="26" width="38" height="11" rx="5.5" fill="#fff"/><rect x="74" y="26" width="10" height="11" rx="5" fill="#fff"/><rect x="57" y="16" width="14" height="52" rx="2" fill="#222"/><rect x="60" y="22" width="8" height="3" fill="#1de354"/><rect x="60" y="31" width="8" height="3" fill="#1de354"/><rect x="60" y="40" width="8" height="3" fill="#1de354"/><rect x="60" y="49" width="8" height="3" fill="#1de354"/><rect x="4" y="66" width="92" height="7" rx="2" fill="#222"/><rect x="34" y="70" width="32" height="6" rx="2" fill="#222"/><circle cx="20" cy="73" r="7" fill="#222"/><circle cx="20" cy="73" r="3" fill="#fff"/><circle cx="80" cy="73" r="7" fill="#222"/><circle cx="80" cy="73" r="3" fill="#fff"/></svg><div class="lw">viba</div>';
     box.appendChild(el('p', 'ls', mode === 'in' ? 'Welcome back' : 'Create your account'));
     var tb = el('div', 'tbs');
     [['in', 'Log in'], ['up', 'Create account']].forEach(function (x) {
@@ -686,6 +730,464 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
     sum.textContent = passed + ' of ' + total + ' tests passed' + (passed === total ? ' 🎉' : ''); sum.className = 'nt ' + (passed === total ? 'ok' : 'err');
     bal = snap.bal; demoTx = snap.tx; seen = snap.seen; scn = snap.scn; delay = snap.delay; paint();
   }
+
+  /* ---------- interactive icon mockups ---------- */
+  var mk = {
+    interestOn: false,
+    cashBox: 12500,
+    targetSaved: 18500,
+    targetGoal: 50000,
+    fixedLock: 0,
+    loanActive: 0,
+    cardFrozen: false,
+    cardShown: false,
+    bioOn: true,
+    alertsOn: true,
+    limitOn: true,
+    promoClaimed: false,
+    checkedIn: false,
+    cashback: 450,
+    streak: 3,
+    tier: 1,
+    ins: {},
+    unread: 29
+  };
+  var mkNotes = [
+    { t: 'Welcome bonus unlocked', m: 'Tap Use Now on Home to claim your ₦100 free airtime.', w: 'Just now', u: true },
+    { t: 'CashBox rate boosted', m: 'Earn up to 15% p.a. paid daily on your idle balance.', w: '2h ago', u: true },
+    { t: 'Refer & Earn ₦2,500', m: 'Share your invite code VIBA-ALLEN with friends today.', w: 'Yesterday', u: true },
+    { t: 'Security check passed', m: 'Your demo account is protected with a 4-digit PIN.', w: '2 days ago', u: false },
+    { t: 'Zero-fee transfers', m: 'Enjoy free bank and Viba-to-Viba transfers all week.', w: '3 days ago', u: false }
+  ];
+  function mkCopy(text, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(label || 'Copied'); }, function () { say(label || 'Copied: ' + text); });
+    } else say(label || 'Copied: ' + text);
+  }
+  function mkRow(parent, title, sub, right) {
+    var r = el('div', 'mk-row'), l = el('div');
+    l.appendChild(el('h5', 0, title));
+    if (sub) l.appendChild(el('small', 0, sub));
+    r.appendChild(l);
+    if (right) r.appendChild(right);
+    parent.appendChild(r);
+    return r;
+  }
+  function mkTog(on, fn) {
+    var b = el('button', 'mk-tog' + (on ? ' on' : ''));
+    b.type = 'button';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.onclick = function () {
+      var next = !b.classList.contains('on');
+      b.classList.toggle('on', next);
+      b.setAttribute('aria-pressed', next ? 'true' : 'false');
+      fn(next);
+    };
+    return b;
+  }
+  function mkMini(label, cls, fn) {
+    var b = el('button', 'mini' + (cls ? ' ' + cls : ''), label);
+    b.type = 'button'; b.onclick = fn; return b;
+  }
+  function mkBadge() {
+    var b = document.getElementById('nbadge');
+    if (!b) return;
+    b.textContent = mk.unread;
+    b.style.display = mk.unread > 0 ? '' : 'none';
+  }
+
+  flows['Send to Viba'] = function () {
+    clear('Send to Viba'); var r = uid(), resolved = '';
+    var tag = field('Phone number or @viba tag', { placeholder: '08012345678 or @friend', autocomplete: 'off' });
+    var nt = note(), am = field('Amount (₦)', AMT), nr = field('Note (optional)', { maxlength: 60 }), e = err(), go = btn('Send instantly · 0 Fee');
+    go.disabled = true;
+    tag.oninput = function () {
+      var v = tag.value.trim(); resolved = ''; go.disabled = true;
+      if (/^\d{11}$/.test(v) || /^@[a-z0-9_]{3,}$/i.test(v)) {
+        if (/0000$/.test(v)) { nt.set('Viba user not found', 'err'); return; }
+        resolved = v.charAt(0) === '@' ? v.slice(1).toUpperCase() + ' (Viba User)' : 'VIBA USER · ' + v.slice(-4);
+        nt.set('Verified: ' + resolved, 'ok'); go.disabled = false;
+      } else nt.set('');
+    };
+    go.onclick = function () {
+      run(go, e, function () {
+        if (!resolved) throw new Error('Enter a valid 11-digit phone or @tag');
+        var a = amountOf(am);
+        if (DEMO) { spend('To Viba', { amount: a, ref: r }); finish('Sent to Viba', naira(a) + ' sent instantly to ' + resolved + ' with ₦0 fee.'); }
+        else finish('Mockup preview', 'Viba-to-Viba transfers are not connected to Nomba yet.');
+      });
+    };
+  };
+
+  flows['Savings'] = function () {
+    clear('Savings');
+    var total = mk.cashBox + mk.targetSaved + mk.fixedLock;
+    var hero = el('div', 'mk-card hero');
+    hero.appendChild(el('small', 0, 'Total savings balance (mockup)'));
+    hero.appendChild(el('div', 'mk-big', naira(total)));
+    hero.appendChild(el('small', 0, 'Up to 15% p.a. · Daily interest accrual'));
+    sb.appendChild(hero);
+
+    var pct = Math.min(100, Math.round((mk.targetSaved / mk.targetGoal) * 100));
+    var tc = el('div', 'mk-card');
+    var th = el('div', 'row');
+    th.appendChild(el('strong', 0, 'Target Savings · Year-End'));
+    th.appendChild(el('span', 'mk-tag gold', pct + '%'));
+    tc.appendChild(th);
+    var bar = el('div', 'mk-bar'), fill = el('i'); fill.style.width = pct + '%'; bar.appendChild(fill); tc.appendChild(bar);
+    tc.appendChild(el('small', 'mk-sub', naira(mk.targetSaved) + ' saved of ' + naira(mk.targetGoal) + ' goal · 12% p.a.'));
+    sb.appendChild(tc);
+
+    var list = el('div', 'mk-card');
+    mkRow(list, 'CashBox (Flexible)', naira(mk.cashBox) + ' · 15% p.a. daily', mkMini('Manage', '', function () { flows['Interest enabled'](); }));
+    mkRow(list, 'Fixed Lock', naira(mk.fixedLock) + ' · 18% p.a. locked 90 days', mkMini('Lock ₦1k', 'pri', function () {
+      if (bal < 1000) { say('Insufficient balance — top up in Test lab'); return; }
+      bal -= 1000; mk.fixedLock += 1000; demoTx.unshift({ id: uid(), status: 'SUCCESS', amount: 1000, type: 'Fixed Lock', timeCreated: new Date().toISOString() }); paint(); say('Locked ₦1,000 for 90 days'); flows['Savings']();
+    }));
+    sb.appendChild(list);
+
+    var am = field('Top up Target Savings (₦)', AMT), e = err();
+    btn('Add to Target Savings').onclick = function () {
+      run(this, e, function () {
+        var a = amountOf(am);
+        if (DEMO) {
+          spend('Target Savings', { amount: a, ref: uid() });
+          mk.targetSaved += a;
+          finish('Goal boosted', naira(a) + ' moved into Target Savings.');
+        } else finish('Mockup preview', 'Savings goals are shown in mockup mode.');
+      });
+    };
+  };
+
+  flows['Interest enabled'] = function () {
+    clear('CashBox · Daily Interest');
+    var hero = el('div', 'mk-card hero');
+    hero.appendChild(el('small', 0, 'CashBox balance · 15% p.a.'));
+    hero.appendChild(el('div', 'mk-big', naira(mk.cashBox)));
+    hero.appendChild(el('small', 0, 'Est. daily earning: ' + naira((mk.cashBox * 0.15) / 365)));
+    sb.appendChild(hero);
+
+    var card = el('div', 'mk-card');
+    mkRow(card, 'Auto-Interest on Balance', mk.interestOn ? 'Active · earning daily' : 'Turn on to earn 15% p.a. automatically', mkTog(mk.interestOn, function (v) {
+      mk.interestOn = v; say(v ? 'CashBox interest enabled' : 'CashBox interest paused'); flows['Interest enabled']();
+    }));
+    mkRow(card, 'Est. yearly yield', 'Based on current CashBox balance', el('strong', 0, naira(mk.cashBox * 0.15)));
+    mkRow(card, 'Withdrawal flexibility', 'Move back to wallet anytime', el('span', 'mk-tag', '₦0 fee'));
+    sb.appendChild(card);
+
+    var rw = el('div', 'rw'); sb.appendChild(rw);
+    var dep = el('button', 'go sec', '+ Save ₦1,000'); dep.type = 'button';
+    dep.onclick = function () {
+      if (bal < 1000) { say('Top up balance in Me → Test lab'); return; }
+      bal -= 1000; mk.cashBox += 1000; demoTx.unshift({ id: uid(), status: 'SUCCESS', amount: 1000, type: 'CashBox deposit', timeCreated: new Date().toISOString() }); paint(); say('Moved ₦1,000 to CashBox'); flows['Interest enabled']();
+    };
+    var wdr = el('button', 'go sec', 'Withdraw ₦1,000'); wdr.type = 'button';
+    wdr.onclick = function () {
+      if (mk.cashBox < 1000) { say('CashBox balance is below ₦1,000'); return; }
+      mk.cashBox -= 1000; bal += 1000; demoTx.unshift({ id: uid(), status: 'SUCCESS', amount: 1000, type: 'CashBox withdrawal', timeCreated: new Date().toISOString() }); paint(); say('Withdrew ₦1,000 to wallet'); flows['Interest enabled']();
+    };
+    rw.appendChild(dep); rw.appendChild(wdr);
+    btn('Done').onclick = hide;
+  };
+
+  flows['Loan'] = function () {
+    clear('Quick Loan');
+    var avail = Math.max(0, 50000 - mk.loanActive);
+    var hero = el('div', 'mk-card tint');
+    hero.appendChild(el('small', 'mk-sub', 'Eligible credit limit (mockup)'));
+    hero.appendChild(el('div', 'mk-big', naira(avail)));
+    hero.appendChild(el('small', 'mk-sub', mk.loanActive > 0 ? 'Active loan balance: ' + naira(mk.loanActive) : 'Instant approval · No collateral needed'));
+    sb.appendChild(hero);
+
+    var am = field('How much do you need? (₦)', { inputmode: 'numeric', placeholder: 'e.g. 10000', value: '10000' });
+    var tn = select('Repayment tenure', [{ v: '7', t: '7 days (3% fee)' }, { v: '14', t: '14 days (5% fee)' }, { v: '30', t: '30 days (9% fee)' }]);
+    tn.value = '14';
+    var sum = el('div', 'mk-card'); sb.appendChild(sum);
+    function calc() {
+      var a = Math.max(0, Number(am.value) || 0), d = Number(tn.value) || 14;
+      var rate = d === 7 ? 0.03 : d === 14 ? 0.05 : 0.09, fee = a * rate;
+      sum.innerHTML = '';
+      mkRow(sum, 'Principal', '', el('strong', 0, naira(a)));
+      mkRow(sum, 'Interest (' + Math.round(rate * 100) + '%)', '', el('strong', 0, naira(fee)));
+      mkRow(sum, 'Total repayment', 'Due in ' + d + ' days', el('strong', 0, naira(a + fee)));
+    }
+    am.oninput = tn.onchange = calc; calc();
+    var e = err();
+    btn('Apply for loan (demo)').onclick = function () {
+      run(this, e, function () {
+        var a = amountOf(am);
+        if (a > avail) throw new Error('Exceeds your available limit of ' + naira(avail));
+        if (DEMO) {
+          bal += a; mk.loanActive += a; paint();
+          demoTx.unshift({ id: uid(), status: 'SUCCESS', amount: a, type: 'Quick Loan credit', timeCreated: new Date().toISOString() });
+        }
+        finish('Loan approved', naira(a) + ' credited to your wallet (mockup).');
+      });
+    };
+  };
+
+  flows['₦100 airtime added'] = function () {
+    clear('Welcome Back Offer');
+    var hero = el('div', 'mk-card hero');
+    hero.appendChild(el('span', 'mk-tag gold', 'GIFT VOUCHER'));
+    hero.appendChild(el('div', 'mk-big', '₦100 Free Airtime'));
+    hero.appendChild(el('small', 0, mk.promoClaimed ? 'Already claimed on this session' : 'Valid for MTN, Glo, Airtel & 9mobile'));
+    sb.appendChild(hero);
+    if (mk.promoClaimed) {
+      sb.appendChild(el('div', 'nt ok', 'Your welcome airtime bonus has been redeemed.'));
+      btn('Done').onclick = hide; return;
+    }
+    var nw = select('Select network', NET), ph = field('Phone number', PHONE), e = err();
+    btn('Claim ₦100 airtime').onclick = function () {
+      run(this, e, function () {
+        if (!nw.value) throw new Error('Choose a network');
+        var p = phoneOf(ph);
+        mk.promoClaimed = true;
+        if (DEMO) demoTx.unshift({ id: uid(), status: 'SUCCESS', amount: 100, type: 'Promo airtime (' + nw.value + ')', timeCreated: new Date().toISOString() });
+        finish('Bonus claimed!', '₦100 free ' + nw.value + ' airtime sent to ' + p + ' (mockup).');
+      });
+    };
+  };
+
+  function openRefer() {
+    clear('Refer & Earn');
+    var hero = el('div', 'mk-card hero');
+    hero.appendChild(el('small', 0, 'Invite friends to viba'));
+    hero.appendChild(el('div', 'mk-big', '₦2,500 / Share'));
+    hero.appendChild(el('small', 0, 'Earned instantly when your friend sends their first transfer'));
+    sb.appendChild(hero);
+
+    var st = el('div', 'mk-stat');
+    [['4', 'Invited'], ['2', 'Completed'], ['₦5,000', 'Earned']].forEach(function (x) {
+      var c = el('div'); c.appendChild(el('b', 0, x[0])); c.appendChild(el('small', 0, x[1])); st.appendChild(c);
+    });
+    sb.appendChild(st);
+
+    var code = 'VIBA-' + (session && session.name ? session.name.split(' ')[0].toUpperCase() : 'ALLEN');
+    var cb = el('div', 'mk-code');
+    cb.appendChild(el('span', 0, code));
+    var cp = el('button', 0, 'Copy'); cp.type = 'button'; cp.onclick = function () { mkCopy(code, 'Code copied: ' + code); };
+    cb.appendChild(cp); sb.appendChild(cb);
+
+    var card = el('div', 'mk-card');
+    mkRow(card, '1. Share your link', 'Send to friends via chat or SMS');
+    mkRow(card, '2. Friend signs up', 'Verify phone number in 60 seconds');
+    mkRow(card, '3. Both earn cashback', '₦2,500 reward drops into Rewards');
+    sb.appendChild(card);
+    btn('Copy invite link').onclick = function () { mkCopy('https://viba.app/r/' + code, 'Invite link copied'); };
+  }
+  flows['Refer & Earn'] = openRefer;
+  flows['Invite link copied'] = openRefer;
+
+  flows['Insurance'] = function () {
+    clear('Insurance');
+    var plans = [
+      { id: 'phone', n: 'Phone Screen Cover', d: 'Repair cover up to ₦150,000', p: 500 },
+      { id: 'health', n: 'Flexi Health Lite', d: 'Clinic visits & pharmacy cover', p: 1500 },
+      { id: 'auto', n: 'Auto Third-Party', d: 'Instant digital certificate', p: 3000 }
+    ];
+    sb.appendChild(el('div', 'nt', 'Simple micro-insurance plans (interactive mockup).'));
+    var card = el('div', 'mk-card');
+    plans.forEach(function (x) {
+      var active = !!mk.ins[x.id];
+      mkRow(card, x.n, x.d + ' · ' + naira(x.p) + '/mo', mkMini(active ? 'Active ✓' : 'Activate', active ? '' : 'pri', function () {
+        if (active) { say(x.n + ' is already active'); return; }
+        if (DEMO && bal < x.p) { say('Insufficient balance — top up in Test lab'); return; }
+        if (DEMO) { bal -= x.p; paint(); demoTx.unshift({ id: uid(), status: 'SUCCESS', amount: x.p, type: 'Insurance · ' + x.n, timeCreated: new Date().toISOString() }); }
+        mk.ins[x.id] = true; say(x.n + ' activated (demo)'); flows['Insurance']();
+      }));
+    });
+    sb.appendChild(card);
+    btn('Done').onclick = hide;
+  };
+
+  flows['Cards'] = function () {
+    clear('viba Cards');
+    var vc = el('div', 'vcard' + (mk.cardFrozen ? ' frozen' : ''));
+    var vt = el('div', 'vt');
+    vt.appendChild(el('span', 0, 'viba VIRTUAL'));
+    vt.appendChild(el('span', 'mk-tag' + (mk.cardFrozen ? ' red' : ''), mk.cardFrozen ? 'FROZEN' : 'ACTIVE'));
+    vc.appendChild(vt);
+    vc.appendChild(el('div', 'vchip'));
+    vc.appendChild(el('div', 'vnum', mk.cardShown ? '5399  8412  0924  4810' : '5399  ••••  ••••  4810'));
+    var vb = el('div', 'vb');
+    var h = el('div'); h.appendChild(document.createTextNode('CARD HOLDER')); h.appendChild(el('strong', 0, (session && session.name ? session.name : 'ALLEN').toUpperCase()));
+    var ex = el('div'); ex.appendChild(document.createTextNode('VALID · CVV')); ex.appendChild(el('strong', 0, mk.cardShown ? '08/29 · 742' : '••/•• · •••'));
+    vb.appendChild(h); vb.appendChild(ex); vc.appendChild(vb);
+    sb.appendChild(vc);
+
+    var rw = el('div', 'rw'); sb.appendChild(rw);
+    var rv = el('button', 'go sec', mk.cardShown ? 'Hide details' : 'Show details'); rv.type = 'button';
+    rv.onclick = function () { mk.cardShown = !mk.cardShown; flows['Cards'](); };
+    var cp = el('button', 'go sec', 'Copy number'); cp.type = 'button';
+    cp.onclick = function () { mkCopy('5399841209244810', 'Card number copied'); };
+    rw.appendChild(rv); rw.appendChild(cp);
+
+    var list = el('div', 'mk-card');
+    mkRow(list, 'Freeze virtual card', 'Temporarily block all card charges', mkTog(mk.cardFrozen, function (v) {
+      mk.cardFrozen = v; say(v ? 'Card frozen' : 'Card unfrozen'); flows['Cards']();
+    }));
+    mkRow(list, 'Online & international payments', 'Accepted worldwide where Mastercard works', mkTog(mk.limitOn, function (v) {
+      mk.limitOn = v; say(v ? 'Online payments enabled' : 'Online payments paused');
+    }));
+    mkRow(list, 'Physical viba Card', 'Delivered in 3–5 business days', mkMini('Order', 'pri', function () {
+      finish('Card order queued', 'Your physical viba card request is saved (mockup).');
+    }));
+    sb.appendChild(list);
+  };
+
+  flows['More services'] = function () {
+    clear('More services');
+    var items = [
+      ['📺', 'Cable TV', 'DSTV, GOtv, Showmax'],
+      ['🌐', 'Internet', 'Spectranet, Smile, Fiber'],
+      ['💧', 'Water Bill', 'State water utilities'],
+      ['✈️', 'Flights', 'Local & global routes'],
+      ['🎓', 'Education', 'WAEC, JAMB & school fees'],
+      ['🎁', 'Gift Cards', 'Apple, Steam, PlayStation'],
+      ['🏛️', 'Gov. Tax', 'Levies & quick payments'],
+      ['🧾', 'Split Bill', 'Share costs with friends']
+    ];
+    var g = el('div', 'mk-grid4');
+    items.forEach(function (x) {
+      var t = el('button', 'mk-tile'); t.type = 'button';
+      t.appendChild(el('i', 0, x[0]));
+      t.appendChild(el('span', 0, x[1]));
+      t.onclick = function () {
+        clear(x[1]);
+        var c = el('div', 'mk-card tint');
+        c.appendChild(el('h4', 0, x[0] + ' ' + x[1]));
+        c.appendChild(el('p', 'mk-sub', x[2] + ' — interactive mockup screen.'));
+        sb.appendChild(c);
+        field('Reference / ID number', { placeholder: 'Enter customer reference' });
+        field('Amount (₦)', AMT);
+        btn('Preview payment').onclick = function () { finish(x[1] + ' preview', 'No real money was charged (mockup).'); };
+        btn('Back to services', 'sec').onclick = function () { flows['More services'](); };
+      };
+      g.appendChild(t);
+    });
+    sb.appendChild(g);
+    sb.appendChild(el('div', 'nt', 'Tap any service tile to preview its flow.'));
+  };
+
+  flows['Unlock Tier 3'] = function () {
+    clear('Account Tier Upgrade');
+    var hero = el('div', 'mk-card tint');
+    hero.appendChild(el('span', 'mk-tag', 'CURRENT: TIER ' + mk.tier));
+    hero.appendChild(el('div', 'mk-big', mk.tier === 3 ? 'Tier 3 Unlocked!' : 'Unlock Tier 3'));
+    hero.appendChild(el('small', 'mk-sub', mk.tier === 3 ? 'Unlimited wallet balance · ₦5,000,000 daily transfer' : 'Get ₦500 cashback and higher daily limits'));
+    sb.appendChild(hero);
+
+    var list = el('div', 'mk-card');
+    mkRow(list, 'Tier 1 · Phone verified', 'Limit: ₦50,000/day · Max bal ₦300,000', el('span', 'mk-tag', 'Done'));
+    mkRow(list, 'Tier 2 · BVN / NIN check', 'Limit: ₦500,000/day', el('span', 'mk-tag' + (mk.tier >= 2 ? '' : ' gold'), mk.tier >= 2 ? 'Done' : 'Next'));
+    mkRow(list, 'Tier 3 · Proof of address', 'Limit: ₦5,000,000/day · ₦500 bonus', el('span', 'mk-tag' + (mk.tier >= 3 ? '' : ' gold'), mk.tier >= 3 ? 'Done' : 'Locked'));
+    sb.appendChild(list);
+
+    if (mk.tier >= 3) { btn('Done').onclick = hide; return; }
+    btn('Simulate Tier 3 upgrade (+₦500)').onclick = function () {
+      mk.tier = 3;
+      if (DEMO) { bal += 500; paint(); demoTx.unshift({ id: uid(), status: 'SUCCESS', amount: 500, type: 'Tier 3 cashback', timeCreated: new Date().toISOString() }); }
+      finish('Tier 3 unlocked!', '₦500 bonus credited to your demo balance.');
+    };
+  };
+
+  flows['Wealth'] = function () {
+    clear('Wealth');
+    var port = mk.cashBox + mk.targetSaved + mk.fixedLock;
+    var hero = el('div', 'mk-card hero');
+    hero.appendChild(el('small', 0, 'Total wealth portfolio (mockup)'));
+    hero.appendChild(el('div', 'mk-big', naira(port)));
+    hero.appendChild(el('small', 0, '+₦148.60 estimated profit this month'));
+    sb.appendChild(hero);
+
+    var list = el('div', 'mk-card');
+    mkRow(list, 'CashBox', '15% p.a. · Flexible', el('strong', 0, naira(mk.cashBox)));
+    mkRow(list, 'Target Savings', '12% p.a. · Year-End Goal', el('strong', 0, naira(mk.targetSaved)));
+    mkRow(list, 'Fixed Lock', '18% p.a. · 90-day lock', el('strong', 0, naira(mk.fixedLock)));
+    mkRow(list, 'Money Market Fund', '16.5% p.a. · Low risk', mkMini('Explore', '', function () { say('Money Market Fund mockup coming soon'); }));
+    sb.appendChild(list);
+    btn('Manage savings').onclick = function () { flows['Savings'](); };
+  };
+
+  flows['Rewards'] = function () {
+    clear('Rewards');
+    var hero = el('div', 'mk-card hero');
+    hero.appendChild(el('small', 0, 'Cashback balance (mockup)'));
+    hero.appendChild(el('div', 'mk-big', naira(mk.cashback)));
+    hero.appendChild(el('small', 0, 'Check-in streak: ' + mk.streak + ' days 🔥'));
+    sb.appendChild(hero);
+
+    var card = el('div', 'mk-card');
+    mkRow(card, 'Daily check-in', mk.checkedIn ? 'Checked in for today!' : 'Claim +₦50 cashback now', mkMini(mk.checkedIn ? 'Claimed ✓' : 'Check in', mk.checkedIn ? '' : 'pri', function () {
+      if (mk.checkedIn) return;
+      mk.checkedIn = true; mk.streak += 1; mk.cashback += 50; say('+₦50 cashback earned!'); flows['Rewards']();
+    }));
+    mkRow(card, 'Betting 10% off coupon', 'Valid up to ₦200 cashback', mkMini('Use', '', function () { flows['Betting'](); }));
+    mkRow(card, 'Free airtime voucher', '₦100 welcome back reward', mkMini('Claim', '', function () { flows['₦100 airtime added'](); }));
+    sb.appendChild(card);
+
+    btn('Redeem cashback to wallet').onclick = function () {
+      if (mk.cashback <= 0) { say('No cashback to redeem'); return; }
+      var a = mk.cashback; mk.cashback = 0;
+      if (DEMO) { bal += a; paint(); demoTx.unshift({ id: uid(), status: 'SUCCESS', amount: a, type: 'Cashback redeemed', timeCreated: new Date().toISOString() }); }
+      finish('Cashback redeemed', naira(a) + ' moved into your main balance.');
+    };
+  };
+
+  flows['Support'] = function () {
+    clear('Support');
+    var hero = el('div', 'mk-card tint');
+    hero.appendChild(el('h4', 0, 'We are here 24/7'));
+    hero.appendChild(el('p', 'mk-sub', 'Average chat reply under 2 minutes (mockup).'));
+    sb.appendChild(hero);
+
+    var card = el('div', 'mk-card');
+    mkRow(card, '💬 Live chat', 'Talk to a viba specialist', mkMini('Start', 'pri', function () { finish('Chat started', 'A support agent will join shortly (mockup).'); }));
+    mkRow(card, '📞 Call center', '0700-VIBA-HELP (toll-free)', mkMini('Copy', '', function () { mkCopy('070084224357', 'Support number copied'); }));
+    mkRow(card, '🧾 Report a transaction', 'Pending or failed payment help', mkMini('History', '', function () { flows['Transaction history'](); }));
+    mkRow(card, '❓ FAQs', 'Fees, limits, PIN & Tier upgrade', mkMini('View', '', function () { say('Zero fee on all bank transfers'); }));
+    sb.appendChild(card);
+    btn('Done').onclick = hide;
+  };
+
+  flows['Security'] = function () {
+    clear('Security Center');
+    var card = el('div', 'mk-card');
+    mkRow(card, 'Biometric login', 'Use Face ID or fingerprint', mkTog(mk.bioOn, function (v) { mk.bioOn = v; say(v ? 'Biometrics enabled' : 'Biometrics disabled'); }));
+    mkRow(card, 'Login alerts', 'Notify on new device sign-in', mkTog(mk.alertsOn, function (v) { mk.alertsOn = v; say(v ? 'Login alerts on' : 'Login alerts off'); }));
+    mkRow(card, 'Hide balance on start', 'Toggle wallet amount privacy', mkMini(shown ? 'Hide now' : 'Show now', '', function () { shown = !shown; paint(); flows['Security'](); }));
+    mkRow(card, 'Transaction PIN', '4-digit demo PIN active', mkMini('Reset', '', function () { say('Use Me → Log out to switch demo PIN'); }));
+    sb.appendChild(card);
+    var dev = el('div', 'mk-card');
+    mkRow(dev, 'This device', 'Current active browser session', el('span', 'mk-tag', 'Trusted'));
+    sb.appendChild(dev);
+    btn('Done').onclick = hide;
+  };
+
+  flows['Notifications'] = function () {
+    clear('Notifications');
+    var top = el('div', 'row'); top.style.marginBottom = '10px';
+    top.appendChild(el('span', 'mk-sub', mk.unread > 0 ? mk.unread + ' unread messages' : 'All caught up'));
+    var mr = mkMini('Mark all read', '', function () {
+      mk.unread = 0; mkNotes.forEach(function (x) { x.u = false; }); mkBadge(); flows['Notifications']();
+    });
+    top.appendChild(mr); sb.appendChild(top);
+
+    var card = el('div', 'mk-card');
+    mkNotes.forEach(function (x) {
+      var r = el('div', 'mk-row'), l = el('div'), h = el('h5');
+      if (x.u) h.appendChild(el('span', 'noti-dot'));
+      h.appendChild(document.createTextNode(x.t));
+      l.appendChild(h);
+      l.appendChild(el('small', 0, x.m));
+      r.appendChild(l);
+      r.appendChild(el('small', 'mk-sub', x.w));
+      card.appendChild(r);
+    });
+    sb.appendChild(card);
+    btn('Done').onclick = hide;
+  };
 
   initAuth();
 
