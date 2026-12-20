@@ -1,0 +1,8 @@
+{
+  "name": "viba",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "rm -rf public && mkdir -p public && cp index.html public/index.html"
+  }
+}
