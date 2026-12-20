@@ -16,7 +16,7 @@ Fintech app front end (`index.html`) + a small backend (`server/`) that connects
 | Add Money             | `POST /v1/checkout/order` (opens Nomba's hosted checkout)           |
 | Transaction History   | `GET /v1/transactions/accounts`                                     |
 
-Savings, Loan, Insurance, Cards, Refer & Earn and "To Viba" have no Nomba equivalent and are unchanged.
+Savings, Target Savings, CashBox, Loan, Insurance, Cards, Refer & Earn, More Services, Support, Security, Notifications, Wealth, Rewards, Tier 3 Upgrade, and "To Viba" include interactive demo mockups (no Nomba equivalent required).
 
 ## Run it
 
@@ -34,6 +34,14 @@ In `index.html` change the line `<meta name="viba-api" content="demo">`:
 - `https://your-api.example.com` – API hosted elsewhere (add the page's origin to `ALLOWED_ORIGIN`)
 
 Start in the **sandbox**. Only switch `NOMBA_ENV=production` after the points below.
+
+## Deploy on Vercel
+
+This repo includes `vercel.json` and `.vercelignore` for zero-config static deployment of the front end (`index.html`) in `demo` mode:
+
+1. Import the GitHub repo in [Vercel](https://vercel.com/new).
+2. Leave Framework Preset as **Other** (configured automatically by `vercel.json`) and click **Deploy**.
+3. No environment variables are required for demo mode. To connect real Nomba endpoints later, host `server/` separately and point `<meta name="viba-api" content="https://your-api.example.com">` to it.
 
 ## Mock login and Test lab (demo mode)
 
