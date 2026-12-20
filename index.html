@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>viba</title>
 <meta name="claude:search" content="Mobile fintech home screen for viba, a Nigerian-style money app. Shows wallet balance, transfers, savings, loans, bill payments, rewards and a bottom tab bar. Green theme with a tank-wagon logo. Similar to PalmPay or OPay.">
+<meta name="viba-api" content="demo">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -109,6 +110,33 @@ nav{flex:none;position:relative;z-index:6;background:var(--card);border-top:1px 
 @media(prefers-reduced-motion:reduce){.play *{animation:none!important}.veil{display:none}}
 .t .on-ico{display:none}.t.on .on-ico{display:block}.t.on .off-ico{display:none}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .off-ico{filter:invert(1)}}:root[data-theme="dark"] .off-ico{filter:invert(1)}
+#sheet{position:absolute;inset:0;z-index:20;background:rgba(5,20,10,.5);opacity:0;pointer-events:none;transition:opacity .25s}
+#sheet.open{opacity:1;pointer-events:auto}
+.sp{position:absolute;left:0;right:0;bottom:0;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom,0px));max-height:90%;overflow-y:auto;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#sheet.open .sp{transform:none}
+.grab{width:40px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 12px}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sh h3{font-size:19px;font-weight:800}
+.x{width:34px;height:34px;border:0;border-radius:50%;background:var(--tint);color:var(--ink);font-size:14px;cursor:pointer}
+.fl{display:block;margin-bottom:14px}
+.fl>span{display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:6px}
+.fl input,.fl select{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.fl input:focus,.fl select:focus{outline:none;border-color:var(--g)}
+.nt{min-height:20px;font-size:13.5px;font-weight:600;margin:-6px 0 12px;color:var(--mute)}
+.nt.ok{color:var(--g-d)}.nt.err,.er{color:var(--red)}
+.er{font-size:13.5px;font-weight:600;margin-bottom:10px;min-height:0}
+.go{width:100%;background:var(--g);color:#fff;border:0;border-radius:30px;padding:15px;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.sec{background:var(--tint);color:var(--g-d);margin-bottom:12px}
+.demo{background:#fef3c7;color:#92400e;font-size:12.5px;font-weight:600;border-radius:12px;padding:8px 12px;margin-bottom:14px}
+.dn{text-align:center;padding:18px 0 6px}
+.dn b{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--tint2);color:var(--g-d);font-size:30px;margin:0 auto 12px}
+.dn.p b{background:#fef3c7;color:#b45309}
+.dn h4{font-size:19px;font-weight:800}.dn p{color:var(--mute);margin:6px 0 18px;font-size:14.5px}
+.tx{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tx:last-child{border:0}.tx small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.tx strong{white-space:nowrap}.tx .s{font-size:12px;font-weight:700;color:var(--g-d)}.tx .s.bad{color:var(--red)}
+.emp{text-align:center;color:var(--mute);padding:24px 0}
 </style>
 </head>
 <body>
@@ -143,6 +171,7 @@ nav{flex:none;position:relative;z-index:6;background:var(--card);border-top:1px 
 
 <div class="app play">
 <div class="veil"></div>
+<div id="sheet" aria-hidden="true"><div class="sp" role="dialog" aria-modal="true" aria-labelledby="st"><div class="grab"></div><div class="sh"><h3 id="st"></h3><button class="x" id="sx" type="button" aria-label="Close">✕</button></div><div id="sb"></div></div></div>
 <main class="scroll">
   <header>
     <div class="av"><svg viewBox="0 0 100 80"><use href="#tank"/></svg></div>
@@ -215,12 +244,259 @@ nav{flex:none;position:relative;z-index:6;background:var(--card);border-top:1px 
 
 <script>
 var shown=true,amt=document.getElementById('amt'),toast=document.getElementById('toast'),tm;
-document.getElementById('eye').onclick=function(){shown=!shown;amt.innerHTML=shown?'₦54<span class="c">.20</span>':'₦ ••••••'};
+var bal=54.20;function fmt(n){var p=n.toFixed(2).split('.');return '₦'+Number(p[0]).toLocaleString('en-NG')+'<span class="c">.'+p[1]+'</span>'}function paint(){amt.innerHTML=shown?(isNaN(bal)?'₦ —':fmt(bal)):'₦ ••••••'}
+document.getElementById('eye').onclick=function(){shown=!shown;paint()};
 function replay(){var a=document.querySelector('.app');a.classList.remove('play');void a.offsetWidth;a.classList.add('play')}
 function say(m){toast.textContent=m;toast.classList.add('show');clearTimeout(tm);tm=setTimeout(function(){toast.classList.remove('show')},1600)}
 document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('click',function(){
   if(b.classList.contains('t')){document.querySelectorAll('.t').forEach(function(x){x.classList.remove('on')});b.classList.add('on')}
-  if(b.classList.contains('t')&&b.dataset.t==='Home'){document.querySelector('.scroll').scrollTop=0;replay()}else say(b.dataset.t)})});
+  if(b.classList.contains('t')&&b.dataset.t==='Home'){document.querySelector('.scroll').scrollTop=0;replay()}else if(!(window.VIBA&&VIBA.open(b.dataset.t)))say(b.dataset.t)})});
+</script>
+<script>
+/* viba x Nomba: wires the existing buttons to real actions. Home screen UI is unchanged;
+   forms only appear (as a slide-up sheet) when a button is tapped. */
+(function () {
+  var meta = (document.querySelector('meta[name="viba-api"]') || {}).content || 'demo';
+  var DEMO = meta === 'demo', BASE = meta === 'same-origin' ? '' : meta.replace(/\/$/, '');
+  var sheet = document.getElementById('sheet'), sb = document.getElementById('sb'), st = document.getElementById('st');
+  var NET = [{ v: 'MTN', t: 'MTN' }, { v: 'GLO', t: 'Glo' }, { v: 'AIRTEL', t: 'Airtel' }, { v: '9MOBILE', t: '9mobile' }];
+
+  function uid() { return window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'r' + Date.now() + Math.random().toString(16).slice(2); }
+  function naira(n) { return '₦' + Number(n).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function el(t, c, txt) { var e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; }
+
+  /* ---------- demo backend (used when meta viba-api = "demo") ---------- */
+  var demoTx = [];
+  function spend(label, amount) {
+    amount = Number(amount);
+    if (amount > bal) throw new Error('Insufficient balance');
+    bal -= amount; paint();
+    demoTx.unshift({ id: uid(), status: 'SUCCESS', amount: amount, type: label, timeCreated: new Date().toISOString() });
+    return { status: 'SUCCESS', amount: amount };
+  }
+  function mock(m, p, b) {
+    var path = p.split('?')[0];
+    if (path === '/api/balance') return { amount: bal };
+    if (path === '/api/banks') return [['044', 'Access Bank'], ['058', 'GTBank'], ['011', 'First Bank'], ['033', 'UBA'], ['057', 'Zenith Bank'], ['070', 'Fidelity Bank']].map(function (x) { return { code: x[0], name: x[1] }; });
+    if (path === '/api/bank/lookup') return { accountName: 'DEMO ACCOUNT HOLDER' };
+    if (path === '/api/transfer/bank') return spend('Transfer', b.amount);
+    if (path === '/api/airtime') return spend('Airtime', b.amount);
+    if (path.indexOf('/api/data/plans/') === 0) return [['1GB · 30 days', 500], ['2GB · 30 days', 1000], ['5GB · 30 days', 2000]].map(function (x, i) { return { plan: x[0], amount: x[1], productId: 'demo' + i }; });
+    if (path === '/api/data') return spend('Data', b.amount);
+    if (path === '/api/electricity/discos') return [{ id: 'ikedc', name: 'Ikeja Electric' }, { id: 'phed', name: 'Port Harcourt Electric' }, { id: 'ekedc', name: 'Eko Electric' }];
+    if (path === '/api/electricity/lookup') return { name: 'Demo Customer', address: '1 Demo Street' };
+    if (path === '/api/electricity') return spend('Electricity', b.amount);
+    if (path === '/api/betting/providers') return [{ id: 'bet9ja', name: 'Bet9ja' }, { id: 'sportybet', name: 'SportyBet' }];
+    if (path === '/api/betting/lookup') return 'DEMO PLAYER';
+    if (path === '/api/betting') return spend('Betting', b.amount);
+    if (path === '/api/transactions') return { results: demoTx.slice() };
+    if (path === '/api/checkout') { bal += Number(b.amount); paint(); demoTx.unshift({ id: uid(), status: 'SUCCESS', amount: Number(b.amount), type: 'Add money', timeCreated: new Date().toISOString() }); return { demo: true }; }
+    throw new Error('Not available in demo');
+  }
+
+  function api(m, p, b) {
+    if (DEMO) return sleep(450).then(function () { return mock(m, p, b); });
+    return fetch(BASE + p, { method: m, headers: { 'Content-Type': 'application/json' }, body: b ? JSON.stringify(b) : undefined })
+      .then(function (r) {
+        return r.json().catch(function () { return { ok: false, message: 'Server error' }; }).then(function (j) {
+          if (!j.ok) throw new Error(j.message || 'Request failed');
+          return j.data;
+        });
+      });
+  }
+  function refresh() {
+    return api('GET', '/api/balance').then(function (d) { bal = Number(d.amount); paint(); }).catch(function () { if (!DEMO) { bal = NaN; paint(); } });
+  }
+
+  /* ---------- sheet helpers ---------- */
+  function show() { sheet.classList.add('open'); sheet.setAttribute('aria-hidden', 'false'); document.getElementById('sx').focus(); }
+  function hide() { sheet.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true'); }
+  function clear(title) {
+    st.textContent = title; sb.innerHTML = '';
+    if (DEMO) sb.appendChild(el('div', 'demo', 'Demo mode: nothing real is sent or charged.'));
+  }
+  function field(label, attrs) {
+    var w = el('label', 'fl'), i = el('input'); w.appendChild(el('span', 0, label));
+    for (var k in attrs) i.setAttribute(k, attrs[k]);
+    w.appendChild(i); sb.appendChild(w); return i;
+  }
+  function select(label, opts) {
+    var w = el('label', 'fl'), i = el('select'); w.appendChild(el('span', 0, label)); w.appendChild(i); sb.appendChild(w);
+    i.fill = function (list, ph) {
+      i.innerHTML = ''; var o = el('option', 0, ph || 'Select'); o.value = ''; i.appendChild(o);
+      list.forEach(function (x) { var q = el('option', 0, x.t); q.value = x.v; i.appendChild(q); });
+    };
+    i.fill(opts || []); return i;
+  }
+  function note() { var n = el('div', 'nt'); sb.appendChild(n); n.set = function (t, c) { n.textContent = t || ''; n.className = 'nt ' + (c || ''); }; return n; }
+  function err() { var e = el('div', 'er'); sb.appendChild(e); return e; }
+  function btn(t, c) { var b = el('button', 'go ' + (c || ''), t); b.type = 'button'; sb.appendChild(b); return b; }
+  function run(b, e, fn) {
+    var t = b.textContent; b.disabled = true; b.textContent = 'Please wait…'; e.textContent = '';
+    return Promise.resolve().then(fn).catch(function (x) {
+      e.textContent = /failed to fetch|networkerror|load failed/i.test(x.message) ? "Can't reach the server. Check your connection." : x.message;
+      b.disabled = false; b.textContent = t;
+    });
+  }
+  function finish(title, msg, status) {
+    var pending = status && !/^(success|successful|completed|paid)$/i.test(status);
+    sb.innerHTML = ''; var d = el('div', 'dn' + (pending ? ' p' : ''));
+    d.appendChild(el('b', 0, pending ? '…' : '✓'));
+    d.appendChild(el('h4', 0, pending ? 'Processing' : title));
+    d.appendChild(el('p', 0, pending ? msg + ' Status: ' + status + '. Check Transaction History before trying again.' : msg));
+    sb.appendChild(d); var b = btn('Done'); b.onclick = hide;
+  }
+  function amountOf(i) { var n = Number(i.value); if (!(n > 0)) throw new Error('Enter a valid amount'); return n; }
+  function phoneOf(i) { if (!/^\d{11}$/.test(i.value)) throw new Error('Phone number must be 11 digits'); return i.value; }
+  var AMT = { inputmode: 'decimal', placeholder: '0.00', autocomplete: 'off' };
+  var PHONE = { inputmode: 'tel', maxlength: 11, placeholder: '08012345678' };
+
+  /* ---------- flows ---------- */
+  var flows = {
+    'Send to bank': function () {
+      clear('Send to bank'); var r = uid(), name = '';
+      var bk = select('Bank'), ac = field('Account number', { inputmode: 'numeric', maxlength: 10, placeholder: '10 digits', autocomplete: 'off' }),
+        nt = note(), am = field('Amount (₦)', AMT), nr = field('Narration (optional)', { maxlength: 60 }), e = err(), go = btn('Confirm & send');
+      go.disabled = true;
+      api('GET', '/api/banks').then(function (l) { bk.fill(l.map(function (x) { return { v: x.code, t: x.name }; }), 'Select bank'); }).catch(function (x) { e.textContent = x.message; });
+      function look() {
+        name = ''; go.disabled = true; ac.value = ac.value.replace(/\D/g, '');
+        if (ac.value.length !== 10 || !bk.value) { nt.set(''); return; }
+        var k = ac.value + bk.value; nt.set('Checking account…');
+        api('POST', '/api/bank/lookup', { accountNumber: ac.value, bankCode: bk.value }).then(function (d) {
+          if (k !== ac.value + bk.value) return; name = d.accountName; nt.set(name, 'ok'); go.disabled = false;
+        }).catch(function (x) { nt.set(x.message, 'err'); });
+      }
+      ac.oninput = look; bk.onchange = look;
+      go.onclick = function () {
+        run(go, e, function () {
+          var a = amountOf(am);
+          return api('POST', '/api/transfer/bank', { amount: a, accountNumber: ac.value, accountName: name, bankCode: bk.value, narration: nr.value, ref: r })
+            .then(function (d) { refresh(); finish('Transfer sent', naira(a) + ' sent to ' + name + '.', d && d.status); });
+        });
+      };
+    },
+
+    'Airtime': function () {
+      clear('Buy airtime'); var r = uid();
+      var nw = select('Network', NET), ph = field('Phone number', PHONE), am = field('Amount (₦)', AMT), e = err(), go = btn('Buy airtime');
+      go.onclick = function () {
+        run(go, e, function () {
+          if (!nw.value) throw new Error('Choose a network');
+          var a = amountOf(am), p = phoneOf(ph);
+          return api('POST', '/api/airtime', { amount: a, phoneNumber: p, network: nw.value, ref: r })
+            .then(function (d) { refresh(); finish('Airtime sent', naira(a) + ' airtime sent to ' + p + '.', d && d.status); });
+        });
+      };
+    },
+
+    'Data': function () {
+      clear('Buy data'); var r = uid(), plans = [];
+      var nw = select('Network', NET), pl = select('Data plan'), ph = field('Phone number', PHONE), e = err(), go = btn('Buy data');
+      nw.onchange = function () {
+        plans = []; pl.fill([], 'Loading plans…'); if (!nw.value) return;
+        api('GET', '/api/data/plans/' + encodeURIComponent(nw.value)).then(function (l) {
+          plans = l; pl.fill(l.map(function (x, i) { return { v: i, t: x.plan + ' · ' + naira(x.amount) }; }), 'Select plan');
+        }).catch(function (x) { pl.fill([], 'Select plan'); e.textContent = x.message; });
+      };
+      go.onclick = function () {
+        run(go, e, function () {
+          var p = plans[pl.value]; if (!nw.value || !p) throw new Error('Choose a network and plan');
+          var n = phoneOf(ph);
+          return api('POST', '/api/data', { productId: p.productId, amount: p.amount, phoneNumber: n, network: nw.value, ref: r })
+            .then(function (d) { refresh(); finish('Data sent', p.plan + ' sent to ' + n + '.', d && d.status); });
+        });
+      };
+    },
+
+    'Electricity': function () {
+      clear('Pay electricity'); var r = uid(), ok = false;
+      var ds = select('Provider'), mt = select('Meter type', [{ v: 'prepaid', t: 'Prepaid' }, { v: 'postpaid', t: 'Postpaid' }]),
+        id = field('Meter number', { inputmode: 'numeric', placeholder: 'Meter number', autocomplete: 'off' }),
+        vb = btn('Verify meter', 'sec'), nt = note(), am = field('Amount (₦)', AMT), e = err(), go = btn('Pay'); go.disabled = true;
+      mt.value = 'prepaid';
+      api('GET', '/api/electricity/discos').then(function (l) { ds.fill(l.map(function (x) { return { v: x.id, t: x.name }; }), 'Select provider'); }).catch(function (x) { e.textContent = x.message; });
+      function reset() { ok = false; go.disabled = true; nt.set(''); }
+      ds.onchange = id.oninput = reset;
+      vb.onclick = function () {
+        if (!ds.value || !id.value) { nt.set('Choose a provider and enter the meter number', 'err'); return; }
+        nt.set('Checking meter…');
+        api('GET', '/api/electricity/lookup?disco=' + encodeURIComponent(ds.value) + '&customerId=' + encodeURIComponent(id.value)).then(function (d) {
+          ok = true; go.disabled = false; nt.set(d.name + (d.address ? ' · ' + d.address : ''), 'ok');
+        }).catch(function (x) { nt.set(x.message, 'err'); });
+      };
+      go.onclick = function () {
+        run(go, e, function () {
+          if (!ok) throw new Error('Verify the meter first'); var a = amountOf(am);
+          return api('POST', '/api/electricity', { disco: ds.value, customerId: id.value, meterType: mt.value, amount: a, ref: r })
+            .then(function (d) { refresh(); finish('Payment sent', naira(a) + ' paid for meter ' + id.value + '.', d && d.status); });
+        });
+      };
+    },
+
+    'Betting': function () {
+      clear('Fund betting wallet'); var r = uid(), ok = false;
+      var pv = select('Provider'), id = field('Customer ID', { placeholder: 'Your betting account ID', autocomplete: 'off' }),
+        vb = btn('Verify account', 'sec'), nt = note(), ph = field('Phone number', PHONE), am = field('Amount (₦)', AMT), e = err(), go = btn('Fund wallet'); go.disabled = true;
+      api('GET', '/api/betting/providers').then(function (l) { pv.fill(l.map(function (x) { return { v: x.id, t: x.name }; }), 'Select provider'); }).catch(function (x) { e.textContent = x.message; });
+      function reset() { ok = false; go.disabled = true; nt.set(''); }
+      pv.onchange = id.oninput = reset;
+      vb.onclick = function () {
+        if (!pv.value || !id.value) { nt.set('Choose a provider and enter your customer ID', 'err'); return; }
+        nt.set('Checking account…');
+        api('GET', '/api/betting/lookup?providerId=' + encodeURIComponent(pv.value) + '&customerId=' + encodeURIComponent(id.value)).then(function (d) {
+          ok = true; go.disabled = false; nt.set(typeof d === 'string' ? d : (d && d.name) || 'Account found', 'ok');
+        }).catch(function (x) { nt.set(x.message, 'err'); });
+      };
+      go.onclick = function () {
+        run(go, e, function () {
+          if (!ok) throw new Error('Verify the account first'); var a = amountOf(am), p = phoneOf(ph);
+          return api('POST', '/api/betting', { bettingProvider: pv.value, customerId: id.value, phoneNumber: p, amount: a, ref: r })
+            .then(function (d) { refresh(); finish('Wallet funded', naira(a) + ' sent to your betting account.', d && d.status); });
+        });
+      };
+    },
+
+    'Add money': function () {
+      clear('Add money');
+      var am = field('Amount (₦)', AMT), em = field('Email for receipt', { type: 'email', inputmode: 'email', placeholder: 'you@example.com', autocomplete: 'email' }), e = err(), go = btn('Continue to payment');
+      go.onclick = function () {
+        run(go, e, function () {
+          var a = amountOf(am);
+          return api('POST', '/api/checkout', { amount: a, email: em.value.trim() }).then(function (d) {
+            if (d && d.checkoutLink && /^https:\/\//.test(d.checkoutLink)) { go.textContent = 'Opening secure payment page…'; window.location.href = d.checkoutLink; }
+            else finish('Money added', naira(a) + ' added to your balance (demo).');
+          });
+        });
+      };
+    },
+
+    'Transaction history': function () {
+      clear('Transaction history'); var box = el('div'); sb.appendChild(box); box.appendChild(el('div', 'emp', 'Loading…'));
+      api('GET', '/api/transactions?limit=20').then(function (d) {
+        var l = (d && d.results) || []; box.innerHTML = '';
+        if (!l.length) { box.appendChild(el('div', 'emp', 'No transactions yet')); return; }
+        l.forEach(function (x) {
+          var row = el('div', 'tx'), left = el('div'), right = el('div');
+          left.appendChild(el('div', 0, x.gatewayMessage || String(x.type || 'Transaction').replace(/_/g, ' ')));
+          var when = ''; try { when = new Date(x.timeCreated).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' }); } catch (_) {}
+          left.appendChild(el('small', 0, when));
+          right.style.textAlign = 'right'; right.appendChild(el('strong', 0, naira(x.amount)));
+          right.appendChild(el('small', 's' + (/fail|reject/i.test(x.status) ? ' bad' : ''), String(x.status || '')));
+          row.appendChild(left); row.appendChild(right); box.appendChild(row);
+        });
+      }).catch(function (x) { box.innerHTML = ''; box.appendChild(el('div', 'er', x.message)); });
+    }
+  };
+
+  document.getElementById('sx').onclick = hide;
+  sheet.addEventListener('click', function (e) { if (e.target === sheet) hide(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+  window.VIBA = { open: function (n) { var f = flows[n]; if (!f) return false; f(); show(); return true; } };
+
+  if (!DEMO) { bal = NaN; paint(); refresh(); }
+})();
 </script>
 </body>
 </html>
