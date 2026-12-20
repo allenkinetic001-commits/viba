@@ -4,3 +4,4 @@ server/.env
 *.log
 .vercel
 .DS_Store
+dist/
