@@ -35,6 +35,20 @@ In `index.html` change the line `<meta name="viba-api" content="demo">`:
 
 Start in the **sandbox**. Only switch `NOMBA_ENV=production` after the points below.
 
+## Mock login and Test lab (demo mode)
+
+In `demo` mode the app opens on a login screen so you can click through everything safely.
+
+- Demo account: phone `08000000000`, PIN `1234`. Or create your own (stored only in your browser).
+- Three wrong PINs lock that account for 30 seconds.
+- **Me tab -> Test lab**: choose how the next payment ends (success, pending, declined, or "money moves but
+  the reply is lost"), top up or zero your balance, and press **Run all tests** to check every flow
+  (22 checks, including "retrying with the same reference never charges twice").
+- Account, meter or customer numbers ending `0000` are never found.
+
+This login is a **mock** for testing only. It disappears when you connect the real API, and real
+login must be built on the server (see "Before real money").
+
 ## Before real money
 
 This is a working integration, **not** a finished banking backend:

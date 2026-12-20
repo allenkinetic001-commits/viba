@@ -137,6 +137,19 @@ nav{flex:none;position:relative;z-index:6;background:var(--card);border-top:1px 
 .tx:last-child{border:0}.tx small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .tx strong{white-space:nowrap}.tx .s{font-size:12px;font-weight:700;color:var(--g-d)}.tx .s.bad{color:var(--red)}
 .emp{text-align:center;color:var(--mute);padding:24px 0}
+#login{position:absolute;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:24px 22px calc(24px + env(safe-area-inset-bottom,0px));overflow-y:auto}
+#login.gone{display:none}
+.lgo{width:84px;height:68px;display:block;margin:0 auto 4px}
+.lw{font-size:40px;font-weight:800;text-align:center;color:var(--g);letter-spacing:-1px}
+.ls{text-align:center;color:var(--mute);margin:4px 0 20px;font-weight:500}
+.tbs{display:flex;background:var(--tint);border-radius:30px;padding:4px;margin-bottom:18px}
+.tbs button{flex:1;border:0;background:none;padding:10px;border-radius:26px;font:inherit;font-weight:700;color:var(--mute);cursor:pointer}
+.tbs button.on{background:var(--g);color:#fff}
+.lh{font-size:12.5px;text-align:center;color:var(--mute);margin-top:14px}
+.link{background:none;border:0;color:var(--g-d);font:inherit;font-weight:700;cursor:pointer;margin-top:14px;width:100%;padding:6px}
+.gap{height:14px}
+.rw{display:flex;gap:8px;margin-bottom:12px}.rw .go{padding:11px 6px;font-size:13.5px;margin:0}
+.tx strong.pass{color:var(--g-d)}.tx strong.fail{color:var(--red);font-size:12.5px;white-space:normal;text-align:right}
 </style>
 </head>
 <body>
@@ -172,6 +185,7 @@ nav{flex:none;position:relative;z-index:6;background:var(--card);border-top:1px 
 <div class="app play">
 <div class="veil"></div>
 <div id="sheet" aria-hidden="true"><div class="sp" role="dialog" aria-modal="true" aria-labelledby="st"><div class="grab"></div><div class="sh"><h3 id="st"></h3><button class="x" id="sx" type="button" aria-label="Close">✕</button></div><div id="sb"></div></div></div>
+<div id="login"></div>
 <main class="scroll">
   <header>
     <div class="av"><svg viewBox="0 0 100 80"><use href="#tank"/></svg></div>
@@ -266,37 +280,54 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function el(t, c, txt) { var e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; }
 
-  /* ---------- demo backend (used when meta viba-api = "demo") ---------- */
-  var demoTx = [];
-  function spend(label, amount) {
-    amount = Number(amount);
-    if (amount > bal) throw new Error('Insufficient balance');
-    bal -= amount; paint();
-    demoTx.unshift({ id: uid(), status: 'SUCCESS', amount: amount, type: label, timeCreated: new Date().toISOString() });
-    return { status: 'SUCCESS', amount: amount };
+  /* ---------- demo backend (used when meta viba-api = "demo") ----------
+     Mirrors the real server's checks and adds switchable outcomes for testing. */
+  var demoTx = [], seen = {}, scn = 'success', delay = 450, LIMIT = 50000;
+  function bad(m) { throw new Error(m); }
+  function vAmt(v) { var n = Number(v); if (!isFinite(n) || n <= 0) bad('Enter a valid amount'); if (n > LIMIT) bad('Maximum per transaction is ₦' + LIMIT.toLocaleString()); return n; }
+  function vDig(v, n, l) { if (!new RegExp('^\\d{' + n + '}$').test(String(v || ''))) bad(l + ' must be ' + n + ' digits'); return String(v); }
+  function vNet(v) { if (['MTN', 'GLO', 'AIRTEL', '9MOBILE'].indexOf(v) < 0) bad('Invalid network'); return v; }
+  function need(v, l) { if (!v || !String(v).trim()) bad(l + ' is required'); return v; }
+  function q(p, k) { var m = new RegExp('[?&]' + k + '=([^&]*)').exec(p); return m ? decodeURIComponent(m[1]) : ''; }
+  // One reference = one charge. Retrying with the same reference never charges twice.
+  function spend(label, b) {
+    var a = vAmt(b.amount);
+    if (b.ref && seen[b.ref]) return seen[b.ref];
+    if (a > bal) bad('Insufficient balance');
+    if (scn === 'fail') bad('Declined by the bank (demo)');
+    bal -= a; paint();
+    var st = scn === 'pending' ? 'PENDING' : 'SUCCESS', res = { status: st, amount: a, fee: 0 };
+    demoTx.unshift({ id: uid(), status: st, amount: a, type: label, timeCreated: new Date().toISOString() });
+    if (b.ref) seen[b.ref] = res;
+    if (scn === 'lost') bad('Failed to fetch');
+    return res;
   }
   function mock(m, p, b) {
-    var path = p.split('?')[0];
+    var path = p.split('?')[0]; b = b || {};
     if (path === '/api/balance') return { amount: bal };
     if (path === '/api/banks') return [['044', 'Access Bank'], ['058', 'GTBank'], ['011', 'First Bank'], ['033', 'UBA'], ['057', 'Zenith Bank'], ['070', 'Fidelity Bank']].map(function (x) { return { code: x[0], name: x[1] }; });
-    if (path === '/api/bank/lookup') return { accountName: 'DEMO ACCOUNT HOLDER' };
-    if (path === '/api/transfer/bank') return spend('Transfer', b.amount);
-    if (path === '/api/airtime') return spend('Airtime', b.amount);
+    if (path === '/api/bank/lookup') { vDig(b.accountNumber, 10, 'Account number'); need(b.bankCode, 'Bank'); if (/0000$/.test(b.accountNumber)) bad('Account not found'); return { accountName: 'DEMO ACCOUNT HOLDER' }; }
+    if (path === '/api/transfer/bank') { vDig(b.accountNumber, 10, 'Account number'); need(b.accountName, 'Account name'); need(b.bankCode, 'Bank'); return spend('Transfer', b); }
+    if (path === '/api/airtime') { vDig(b.phoneNumber, 11, 'Phone number'); vNet(b.network); return spend('Airtime', b); }
     if (path.indexOf('/api/data/plans/') === 0) return [['1GB · 30 days', 500], ['2GB · 30 days', 1000], ['5GB · 30 days', 2000]].map(function (x, i) { return { plan: x[0], amount: x[1], productId: 'demo' + i }; });
-    if (path === '/api/data') return spend('Data', b.amount);
+    if (path === '/api/data') { vDig(b.phoneNumber, 11, 'Phone number'); vNet(b.network); need(b.productId, 'Plan'); return spend('Data', b); }
     if (path === '/api/electricity/discos') return [{ id: 'ikedc', name: 'Ikeja Electric' }, { id: 'phed', name: 'Port Harcourt Electric' }, { id: 'ekedc', name: 'Eko Electric' }];
-    if (path === '/api/electricity/lookup') return { name: 'Demo Customer', address: '1 Demo Street' };
-    if (path === '/api/electricity') return spend('Electricity', b.amount);
+    if (path === '/api/electricity/lookup') { need(q(p, 'disco'), 'Provider'); if (/0000$/.test(q(p, 'customerId'))) bad('Meter not found'); return { name: 'Demo Customer', address: '1 Demo Street' }; }
+    if (path === '/api/electricity') { need(b.disco, 'Provider'); need(b.customerId, 'Meter number'); if (['prepaid', 'postpaid'].indexOf(b.meterType) < 0) bad('Invalid meter type'); return spend('Electricity', b); }
     if (path === '/api/betting/providers') return [{ id: 'bet9ja', name: 'Bet9ja' }, { id: 'sportybet', name: 'SportyBet' }];
-    if (path === '/api/betting/lookup') return 'DEMO PLAYER';
-    if (path === '/api/betting') return spend('Betting', b.amount);
-    if (path === '/api/transactions') return { results: demoTx.slice() };
-    if (path === '/api/checkout') { bal += Number(b.amount); paint(); demoTx.unshift({ id: uid(), status: 'SUCCESS', amount: Number(b.amount), type: 'Add money', timeCreated: new Date().toISOString() }); return { demo: true }; }
-    throw new Error('Not available in demo');
+    if (path === '/api/betting/lookup') { need(q(p, 'providerId'), 'Provider'); if (/0000$/.test(q(p, 'customerId'))) bad('Customer not found'); return 'DEMO PLAYER'; }
+    if (path === '/api/betting') { need(b.bettingProvider, 'Provider'); need(b.customerId, 'Customer ID'); vDig(b.phoneNumber, 11, 'Phone number'); return spend('Betting', b); }
+    if (path === '/api/transactions') return { results: demoTx.slice(0, 20) };
+    if (path === '/api/checkout') {
+      var a = vAmt(b.amount); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email || '')) bad('Enter a valid email');
+      bal += a; paint(); demoTx.unshift({ id: uid(), status: 'SUCCESS', amount: a, type: 'Add money', timeCreated: new Date().toISOString() });
+      return { demo: true };
+    }
+    bad('Not available in demo');
   }
 
   function api(m, p, b) {
-    if (DEMO) return sleep(450).then(function () { return mock(m, p, b); });
+    if (DEMO) return sleep(delay).then(function () { return mock(m, p, b); });
     return fetch(BASE + p, { method: m, headers: { 'Content-Type': 'application/json' }, body: b ? JSON.stringify(b) : undefined })
       .then(function (r) {
         return r.json().catch(function () { return { ok: false, message: 'Server error' }; }).then(function (j) {
@@ -316,10 +347,10 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
     st.textContent = title; sb.innerHTML = '';
     if (DEMO) sb.appendChild(el('div', 'demo', 'Demo mode: nothing real is sent or charged.'));
   }
-  function field(label, attrs) {
+  function field(label, attrs, par) {
     var w = el('label', 'fl'), i = el('input'); w.appendChild(el('span', 0, label));
     for (var k in attrs) i.setAttribute(k, attrs[k]);
-    w.appendChild(i); sb.appendChild(w); return i;
+    w.appendChild(i); (par || sb).appendChild(w); return i;
   }
   function select(label, opts) {
     var w = el('label', 'fl'), i = el('select'); w.appendChild(el('span', 0, label)); w.appendChild(i); sb.appendChild(w);
@@ -330,8 +361,8 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
     i.fill(opts || []); return i;
   }
   function note() { var n = el('div', 'nt'); sb.appendChild(n); n.set = function (t, c) { n.textContent = t || ''; n.className = 'nt ' + (c || ''); }; return n; }
-  function err() { var e = el('div', 'er'); sb.appendChild(e); return e; }
-  function btn(t, c) { var b = el('button', 'go ' + (c || ''), t); b.type = 'button'; sb.appendChild(b); return b; }
+  function err(par) { var e = el('div', 'er'); (par || sb).appendChild(e); return e; }
+  function btn(t, c, par) { var b = el('button', 'go ' + (c || ''), t); b.type = 'button'; (par || sb).appendChild(b); return b; }
   function run(b, e, fn) {
     var t = b.textContent; b.disabled = true; b.textContent = 'Please wait…'; e.textContent = '';
     return Promise.resolve().then(fn).catch(function (x) {
@@ -489,6 +520,174 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
       }).catch(function (x) { box.innerHTML = ''; box.appendChild(el('div', 'er', x.message)); });
     }
   };
+
+  /* ---------- mock login (demo mode only; real login must be done on the server) ---------- */
+  var mem = {}, session = null, fails = {}, locks = {};
+  var LS = {
+    get: function (k) { try { var v = localStorage.getItem(k); if (v !== null) return v; } catch (e) {} return mem[k] || null; },
+    set: function (k, v) { mem[k] = v; try { localStorage.setItem(k, v); } catch (e) {} },
+    del: function (k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  function hashPin(phone, pin) {
+    var s = 'viba:' + phone + ':' + pin;
+    if (window.crypto && crypto.subtle && window.TextEncoder)
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) {
+        return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+      });
+    var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return Promise.resolve('x' + h);
+  }
+  function users() { try { return JSON.parse(LS.get('viba.users') || '{}'); } catch (e) { return {}; } }
+  function saveUsers(u) { LS.set('viba.users', JSON.stringify(u)); }
+  function setGreeting(name) { var h = document.querySelector('.hi'); if (h) h.textContent = 'Hi, ' + String(name).split(' ')[0].toUpperCase(); }
+  function enter(phone, name, fresh) {
+    session = { phone: phone, name: name }; LS.set('viba.session', phone); setGreeting(name);
+    document.getElementById('login').classList.add('gone');
+    if (fresh && window.replay) replay();
+  }
+  function logout() { LS.del('viba.session'); session = null; hide(); renderLogin('in'); document.getElementById('login').classList.remove('gone'); }
+
+  function renderLogin(mode) {
+    var o = document.getElementById('login'); o.innerHTML = '';
+    var box = el('div'); o.appendChild(box);
+    box.innerHTML = '<svg class="lgo" viewBox="0 0 100 80" aria-hidden="true"><use href="#tank"/></svg><div class="lw">viba</div>';
+    box.appendChild(el('p', 'ls', mode === 'in' ? 'Welcome back' : 'Create your account'));
+    var tb = el('div', 'tbs');
+    [['in', 'Log in'], ['up', 'Create account']].forEach(function (x) {
+      var b = el('button', x[0] === mode ? 'on' : '', x[1]); b.type = 'button'; b.onclick = function () { renderLogin(x[0]); }; tb.appendChild(b);
+    });
+    box.appendChild(tb);
+    var PIN = { type: 'password', inputmode: 'numeric', maxlength: 4, autocomplete: 'off', placeholder: '••••' };
+    var nm = mode === 'up' ? field('Full name', { autocomplete: 'name', placeholder: 'Allen Smith' }, box) : null,
+      ph = field('Phone number', PHONE, box), pin = field('4-digit PIN', PIN, box),
+      cf = mode === 'up' ? field('Confirm PIN', PIN, box) : null,
+      e = err(box), go = btn(mode === 'in' ? 'Log in' : 'Create account', '', box);
+    function submit() {
+      run(go, e, function () {
+        var p = phoneOf(ph); if (!/^\d{4}$/.test(pin.value)) throw new Error('PIN must be 4 digits');
+        var u = users();
+        if (mode === 'up') {
+          if (!nm.value.trim() || nm.value.trim().length < 2) throw new Error('Enter your name');
+          if (cf.value !== pin.value) throw new Error('PINs do not match');
+          if (u[p]) throw new Error('An account with this number already exists. Log in instead.');
+          return hashPin(p, pin.value).then(function (h) { u[p] = { name: nm.value.trim(), h: h }; saveUsers(u); enter(p, u[p].name, true); });
+        }
+        if (Date.now() < (locks[p] || 0)) throw new Error('Too many attempts. Try again in ' + Math.ceil((locks[p] - Date.now()) / 1000) + ' seconds.');
+        if (!u[p]) throw new Error('No account for this number. Create one first.');
+        return hashPin(p, pin.value).then(function (h) {
+          if (h !== u[p].h) {
+            fails[p] = (fails[p] || 0) + 1; if (fails[p] >= 3) { fails[p] = 0; locks[p] = Date.now() + 30000; throw new Error('Too many attempts. Try again in 30 seconds.'); }
+            throw new Error('Wrong PIN. ' + (3 - fails[p]) + ' tries left.');
+          }
+          fails[p] = 0; enter(p, u[p].name, true);
+        });
+      });
+    }
+    go.onclick = submit;
+    [nm, ph, pin, cf].forEach(function (i) { if (i) i.onkeydown = function (ev) { if (ev.key === 'Enter') submit(); }; });
+    if (mode === 'in') {
+      var d = el('button', 'link', 'Use the demo account (08000000000 · PIN 1234)'); d.type = 'button';
+      d.onclick = function () { ph.value = '08000000000'; pin.value = '1234'; submit(); }; box.appendChild(d);
+    }
+    box.appendChild(el('div', 'lh', 'Mock login for testing. Accounts are stored only in this browser.'));
+  }
+  function initAuth() {
+    var lg = document.getElementById('login');
+    if (!DEMO) { lg.classList.add('gone'); return; }
+    renderLogin('in');
+    var u = users(), go = function () { var s = LS.get('viba.session'), x = users(); if (s && x[s]) enter(s, x[s].name, false); };
+    if (u['08000000000']) go();
+    else hashPin('08000000000', '1234').then(function (h) { u['08000000000'] = { name: 'Allen', h: h }; saveUsers(u); go(); });
+  }
+
+  /* ---------- profile + test lab ---------- */
+  flows['Profile'] = function () {
+    clear('Profile');
+    if (!DEMO) { sb.appendChild(el('div', 'emp', 'Account settings are not set up yet.')); return; }
+    [['Name', session ? session.name : '—'], ['Phone', session ? session.phone : '—']].forEach(function (r) {
+      var row = el('div', 'tx'); row.appendChild(el('div', 0, r[0])); row.appendChild(el('strong', 0, r[1])); sb.appendChild(row);
+    });
+    sb.appendChild(el('div', 'gap'));
+    btn('Open test lab', 'sec').onclick = function () { flows['Test lab'](); };
+    btn('Log out').onclick = logout;
+  };
+
+  flows['Test lab'] = function () {
+    clear('Test lab');
+    sb.appendChild(el('div', 'nt', 'Practise every flow safely. Nothing here touches real money. Account, meter or customer numbers ending 0000 are never found.'));
+    var sc = select('Result of the next payment', [
+      { v: 'success', t: 'Success' }, { v: 'pending', t: 'Pending (still processing)' },
+      { v: 'fail', t: 'Declined by the bank' }, { v: 'lost', t: 'Money moves, but the reply is lost' }]);
+    sc.value = scn; sc.onchange = function () { scn = sc.value || 'success'; };
+    var rw = el('div', 'rw'); sb.appendChild(rw);
+    [['+₦10,000', function () { bal += 10000; }], ['Reset ₦54.20', function () { bal = 54.2; }], ['Zero', function () { bal = 0; }]].forEach(function (x) {
+      var b = el('button', 'go sec', x[0]); b.type = 'button'; b.onclick = function () { x[1](); paint(); }; rw.appendChild(b);
+    });
+    var runb = btn('Run all tests'), rs = el('div'); sb.appendChild(rs);
+    runb.onclick = function () { runb.disabled = true; suite(rs).then(function () { runb.disabled = false; }); };
+    var rst = btn('Clear history and reset', 'sec'); rst.onclick = function () { demoTx = []; seen = {}; bal = 54.2; scn = 'success'; sc.value = 'success'; paint(); rs.innerHTML = ''; };
+  };
+
+  // Runs every flow against the demo backend, then restores your balance and history.
+  async function suite(box) {
+    var snap = { bal: bal, tx: demoTx, seen: seen, scn: scn, delay: delay };
+    demoTx = []; seen = {}; scn = 'success'; delay = 0; bal = 100000;
+    box.innerHTML = ''; var sum = el('div', 'nt', 'Running…'); box.appendChild(sum);
+    var passed = 0, total = 0;
+    var ok = function (c, m) { if (!c) throw new Error(m || 'Unexpected result'); };
+    var refused = async function (p, re) { var m = null; try { await p; } catch (e) { m = e.message; } ok(m !== null, 'Should have been refused'); ok(re.test(m), 'Wrong message: ' + m); };
+    var tr = function (a, ref) { return { amount: a, accountNumber: '0123456789', accountName: 'DEMO', bankCode: '058', ref: ref || uid() }; };
+    var air = function (a, ref) { return { amount: a, phoneNumber: '08012345678', network: 'MTN', ref: ref || uid() }; };
+    var T = [
+      ['Balance loads', async function () { ok((await api('GET', '/api/balance')).amount === 100000); }],
+      ['Bank list loads', async function () { ok((await api('GET', '/api/banks')).length > 0); }],
+      ['Account name lookup', async function () { ok((await api('POST', '/api/bank/lookup', { accountNumber: '0123456789', bankCode: '058' })).accountName); }],
+      ['Short account number refused', async function () { await refused(api('POST', '/api/bank/lookup', { accountNumber: '123', bankCode: '058' }), /10 digits/); }],
+      ['Unknown account refused', async function () { await refused(api('POST', '/api/bank/lookup', { accountNumber: '0123450000', bankCode: '058' }), /not found/i); }],
+      ['Bank transfer debits the exact amount', async function () { var b = bal, r = await api('POST', '/api/transfer/bank', tr(1500)); ok(r.status === 'SUCCESS' && bal === b - 1500); }],
+      ['Same reference charges only once', async function () { var b = bal, id = uid(); await api('POST', '/api/transfer/bank', tr(500, id)); await api('POST', '/api/transfer/bank', tr(500, id)); ok(bal === b - 500, 'Charged twice'); }],
+      ['Insufficient balance refused', async function () { var b = bal; bal = 100; await refused(api('POST', '/api/transfer/bank', tr(500)), /insufficient/i); ok(bal === 100); bal = b; }],
+      ['Amount above the cap refused', async function () { await refused(api('POST', '/api/transfer/bank', tr(60000)), /Maximum/); }],
+      ['Airtime purchase', async function () { var b = bal; ok((await api('POST', '/api/airtime', air(200))).status === 'SUCCESS' && bal === b - 200); }],
+      ['Bad phone number refused', async function () { var x = air(100); x.phoneNumber = '0801'; await refused(api('POST', '/api/airtime', x), /11 digits/); }],
+      ['Bad network refused', async function () { var x = air(100); x.network = 'XYZ'; await refused(api('POST', '/api/airtime', x), /network/i); }],
+      ['Data plans load and purchase', async function () {
+        var pl = await api('GET', '/api/data/plans/MTN'); ok(pl.length > 0); var b = bal;
+        await api('POST', '/api/data', { productId: pl[0].productId, amount: pl[0].amount, phoneNumber: '08012345678', network: 'MTN', ref: uid() }); ok(bal === b - pl[0].amount);
+      }],
+      ['Electricity: verify and pay', async function () {
+        var d = await api('GET', '/api/electricity/discos'); ok(d.length > 0);
+        ok((await api('GET', '/api/electricity/lookup?disco=' + d[0].id + '&customerId=1234567890')).name);
+        var b = bal; await api('POST', '/api/electricity', { disco: d[0].id, customerId: '1234567890', meterType: 'prepaid', amount: 1000, ref: uid() }); ok(bal === b - 1000);
+      }],
+      ['Unknown meter refused', async function () { await refused(api('GET', '/api/electricity/lookup?disco=phed&customerId=1234560000'), /not found/i); }],
+      ['Betting: verify and fund', async function () {
+        var p = await api('GET', '/api/betting/providers'); ok(p.length > 0);
+        ok(await api('GET', '/api/betting/lookup?providerId=' + p[0].id + '&customerId=12347899'));
+        var b = bal; await api('POST', '/api/betting', { bettingProvider: p[0].id, customerId: '12347899', phoneNumber: '08012345678', amount: 700, ref: uid() }); ok(bal === b - 700);
+      }],
+      ['Add money credits the balance', async function () { var b = bal; await api('POST', '/api/checkout', { amount: 2000, email: 'a@b.co' }); ok(bal === b + 2000); }],
+      ['Bad email refused on Add money', async function () { await refused(api('POST', '/api/checkout', { amount: 2000, email: 'nope' }), /email/i); }],
+      ['History lists the payments', async function () { ok((await api('GET', '/api/transactions?limit=20')).results.length >= 5); }],
+      ['Declined payment charges nothing', async function () { scn = 'fail'; var b = bal; await refused(api('POST', '/api/airtime', air(300)), /declined/i); ok(bal === b); scn = 'success'; }],
+      ['Pending payment is held and flagged', async function () { scn = 'pending'; var b = bal, r = await api('POST', '/api/airtime', air(300)); scn = 'success'; ok(r.status === 'PENDING' && bal === b - 300); }],
+      ['Lost reply, retry is not charged twice', async function () {
+        scn = 'lost'; var b = bal, id = uid(); await refused(api('POST', '/api/airtime', air(400, id)), /fetch/i); ok(bal === b - 400, 'Payment should have gone through');
+        scn = 'success'; var r = await api('POST', '/api/airtime', air(400, id)); ok(r.status === 'SUCCESS' && bal === b - 400, 'Retry charged again');
+      }]
+    ];
+    for (var i = 0; i < T.length; i++) {
+      var row = el('div', 'tx'), left = el('div', 0, T[i][0]), right = el('strong'); total++;
+      try { await T[i][1](); passed++; right.textContent = '✓ Pass'; right.className = 'pass'; }
+      catch (e) { right.textContent = '✗ ' + e.message; right.className = 'fail'; }
+      scn = 'success'; row.appendChild(left); row.appendChild(right); box.appendChild(row);
+      sum.textContent = 'Running… ' + (i + 1) + '/' + T.length;
+    }
+    sum.textContent = passed + ' of ' + total + ' tests passed' + (passed === total ? ' 🎉' : ''); sum.className = 'nt ' + (passed === total ? 'ok' : 'err');
+    bal = snap.bal; demoTx = snap.tx; seen = snap.seen; scn = snap.scn; delay = snap.delay; paint();
+  }
+
+  initAuth();
 
   document.getElementById('sx').onclick = hide;
   sheet.addEventListener('click', function (e) { if (e.target === sheet) hide(); });
