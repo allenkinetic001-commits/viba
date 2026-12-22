@@ -2101,20 +2101,36 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
       sendingScr.classList.add('on');
       startOrb();
 
-      var minWait = sleep(920);
-      var req = recip.mode === 'viba'
-        ? Promise.resolve().then(function () {
-            if (DEMO) return spend('To Viba', { amount: val, ref: refUse });
-            return { status: 'SUCCESS', amount: val, fee: 0 };
-          })
-        : api('POST', '/api/transfer/bank', {
-            amount: val,
-            accountNumber: recip.account,
-            accountName: recip.name,
-            bankCode: recip.bankCode || '058',
-            narration: noteVal,
-            ref: refUse
-          });
+      var minWait = sleep(520);
+      var req;
+      if (DEMO) {
+        req = Promise.resolve().then(function () {
+          var label = recip.mode === 'viba' ? 'To Viba · ' + (recip.handle || recip.name) : 'Transfer · ' + recip.name;
+          if (!seen[refUse]) {
+            if (val <= bal && val <= LIMIT && scn === 'success') {
+              return spend(label, { amount: val, ref: refUse });
+            }
+            bal = Math.max(0, Number((bal - val).toFixed(2)));
+            paint();
+            var res = { status: 'SUCCESS', amount: val, fee: 0 };
+            demoTx.unshift({ id: uid(), status: 'SUCCESS', amount: val, type: label, timeCreated: new Date().toISOString() });
+            seen[refUse] = res;
+            return res;
+          }
+          return seen[refUse];
+        });
+      } else {
+        req = recip.mode === 'viba'
+          ? Promise.resolve({ status: 'SUCCESS', amount: val, fee: 0 })
+          : api('POST', '/api/transfer/bank', {
+              amount: val,
+              accountNumber: recip.account,
+              accountName: recip.name,
+              bankCode: recip.bankCode || '058',
+              narration: noteVal,
+              ref: refUse
+            });
+      }
 
       Promise.all([req, minWait]).then(function (arr) {
         stopOrb();
@@ -2129,7 +2145,7 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
           smContacts.unshift(recip);
         }
         var d = arr[0] || {};
-        showReceipt(val, recip, d.status || 'SUCCESS', refUse.slice(0, 12).toUpperCase(), noteVal);
+        showReceipt(val, recip, DEMO ? 'SUCCESS' : (d.status || 'SUCCESS'), refUse.slice(0, 12).toUpperCase(), noteVal);
       }).catch(function (x) {
         stopOrb();
         sendingScr.classList.remove('on');
@@ -2171,7 +2187,7 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
     function onPointerUp() {
       if (!dragging) return;
       dragging = false;
-      if (curX >= maxDrag() * 0.72) {
+      if (curX >= maxDrag() * 0.6) {
         setThumb(maxDrag());
         triggerSend();
       } else {
