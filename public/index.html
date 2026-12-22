@@ -220,9 +220,11 @@ nav{flex:none;position:relative;z-index:6;background:var(--card);border-top:1px 
 .sm-body::-webkit-scrollbar{display:none}
 .sm-ppl{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;padding:4px 2px 6px;flex:none;scrollbar-width:none}
 .sm-ppl::-webkit-scrollbar{display:none}
-.sm-p{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;color:var(--mute);font:inherit;font-size:12px;font-weight:600;width:58px;flex:none;transition:transform .15s}
+.sm-p{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--mute);font:inherit;font-size:12px;font-weight:600;width:66px;flex:none;transition:transform .15s}
 .sm-p:active{transform:scale(.94)}
 .sm-p.on{color:var(--ink);font-weight:700}
+.sm-p .sm-handle{font-size:10px;font-weight:500;color:var(--mute);max-width:66px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-2px}
+.sm-p.on .sm-handle{color:var(--g-d);font-weight:600}
 .sm-ring{position:relative;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;padding:2px;border:2px solid transparent;transition:border-color .2s,transform .2s}
 .sm-p.on .sm-ring{border-color:var(--ink)}
 .sm-p.new .sm-ring{border:1.5px dashed #b9c4bc;background:var(--bg);color:var(--ink)}
@@ -239,6 +241,16 @@ nav{flex:none;position:relative;z-index:6;background:var(--card);border-top:1px 
 .sm-in.acc{letter-spacing:.08em;font-variant-numeric:tabular-nums}
 .sm-lstat{font-size:12px;font-weight:600;color:var(--mute);min-height:16px;padding:0 2px}
 .sm-lstat.err{color:var(--red)}
+.sm-sugg{display:none;flex-direction:column;gap:4px;max-height:168px;overflow-y:auto;padding-top:2px}
+.sm-sugg.on{display:flex}
+.sm-sg{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:10px;cursor:pointer;text-align:left;width:100%;font:inherit;color:var(--ink);transition:border-color .14s,transform .12s}
+.sm-sg:active{transform:scale(.98)}
+.sm-sg:hover{border-color:var(--g)}
+.sm-sg-ava{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px}
+.sm-sg-info{min-width:0;flex:1}
+.sm-sg-name{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-sg-sub{font-size:11.5px;color:var(--mute);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-sg-go{font-size:11px;font-weight:700;color:var(--g-d);background:var(--tint);padding:4px 8px;border-radius:99px;flex:none}
 /* Profile Pop-Up Card */
 @keyframes smPopIn{0%{opacity:0;transform:translateY(10px) scale(.92)}65%{opacity:1;transform:translateY(-2px) scale(1.02)}100%{opacity:1;transform:none}}
 .sm-pop{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--g);border-radius:20px;padding:12px 13px;box-shadow:0 12px 28px -12px rgba(15,168,74,.28);animation:smPopIn .36s cubic-bezier(.22,1,.36,1) both;flex:none}
@@ -1392,23 +1404,25 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
     var lookupBox = el('div', 'sm-lookup');
     var seg = el('div', 'sm-seg');
     var segBank = el('button', 0, 'Bank account'); segBank.type = 'button';
-    var segViba = el('button', 0, 'Viba tag / phone'); segViba.type = 'button';
+    var segViba = el('button', 0, '@name / Phone'); segViba.type = 'button';
     seg.appendChild(segBank); seg.appendChild(segViba);
     lookupBox.appendChild(seg);
 
     var bankFields = el('div', 'sm-lrow');
     var bankSel = el('select', 'sm-in'); bankSel.style.flex = '0 0 42%';
-    var accIn = el('input', 'sm-in acc'); accIn.type = 'text'; accIn.setAttribute('inputmode', 'numeric'); accIn.maxLength = 10; accIn.placeholder = '10-digit account'; accIn.autocomplete = 'off';
+    var accIn = el('input', 'sm-in acc'); accIn.type = 'text'; accIn.setAttribute('inputmode', 'text'); accIn.maxLength = 32; accIn.placeholder = 'Account no. or @name'; accIn.autocomplete = 'off';
     bankFields.appendChild(bankSel); bankFields.appendChild(accIn);
     lookupBox.appendChild(bankFields);
 
     var vibaFields = el('div', 'sm-lrow'); vibaFields.style.display = 'none';
-    var vibaIn = el('input', 'sm-in'); vibaIn.type = 'text'; vibaIn.placeholder = '@friend or 08012345678'; vibaIn.autocomplete = 'off';
+    var vibaIn = el('input', 'sm-in'); vibaIn.type = 'text'; vibaIn.maxLength = 36; vibaIn.placeholder = '@username, full name, or phone'; vibaIn.autocomplete = 'off';
     vibaFields.appendChild(vibaIn);
     lookupBox.appendChild(vibaFields);
 
-    var lstat = el('div', 'sm-lstat', 'Enter a 10-digit account number to pull up their profile');
+    var lstat = el('div', 'sm-lstat', 'Enter a 10-digit account number, @username, or name');
     lookupBox.appendChild(lstat);
+    var suggBox = el('div', 'sm-sugg');
+    lookupBox.appendChild(suggBox);
     body.appendChild(lookupBox);
 
     // Pop-up verified profile card slot
@@ -1557,12 +1571,13 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
       var nr = el('div', 'sm-ring');
       nr.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
       nb.appendChild(nr); nb.appendChild(el('span', 0, 'New'));
-      nb.onclick = function () {
+        nb.onclick = function () {
         selected = null; showLookup = true;
         lookupBox.style.display = 'flex';
         accIn.value = ''; vibaIn.value = '';
+        suggBox.innerHTML = ''; suggBox.classList.remove('on');
         lstat.className = 'sm-lstat';
-        lstat.textContent = sendMode === 'bank' ? 'Enter a 10-digit account number to pull up their profile' : 'Enter a @viba tag or 11-digit phone';
+        lstat.textContent = sendMode === 'bank' ? 'Enter a 10-digit account number, @username, or name' : 'Type @username, a name, or 11-digit phone';
         paintPop(); paintPeople(); paintAmount();
         (sendMode === 'bank' ? accIn : vibaIn).focus();
       };
@@ -1578,6 +1593,7 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
         ring.appendChild(el('span', 'sm-chk', '✓'));
         b.appendChild(ring);
         b.appendChild(el('span', 0, c.first));
+        if (c.handle) b.appendChild(el('span', 'sm-handle', c.handle));
         b.onclick = function () {
           selected = Object.assign({}, c, { mode: sendMode });
           errEl.textContent = '';
@@ -1606,7 +1622,7 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
       info.appendChild(el('div', 'sm-pop-name', selected.name));
       var metaText = selected.mode === 'viba'
         ? selected.handle + ' · viba instant · ₦0 fee'
-        : selected.bank + ' · ' + selected.account;
+        : selected.bank + ' · ' + selected.account + (selected.handle ? ' · ' + selected.handle : '');
       info.appendChild(el('div', 'sm-pop-meta', metaText));
       var chg = el('button', 'sm-pop-chg', 'Change'); chg.type = 'button';
       chg.onclick = function () {
@@ -1665,22 +1681,86 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
         }
         paintPop(); paintPeople(); paintAmount();
       }
+      suggBox.innerHTML = ''; suggBox.classList.remove('on');
       lstat.className = 'sm-lstat';
       lstat.textContent = m === 'bank'
-        ? 'Enter a 10-digit account number to pull up their profile'
-        : 'Enter a @viba tag or 11-digit phone number';
+        ? 'Enter a 10-digit account number, @username, or name'
+        : 'Type @username, a name, or 11-digit phone';
     }
     segBank.onclick = function () { setMode('bank'); accIn.focus(); };
     segViba.onclick = function () { setMode('viba'); vibaIn.focus(); };
 
+    function selectRecipient(recip) {
+      selected = recip;
+      errEl.textContent = '';
+      if (recip.mode === 'bank' && recip.bankCode) {
+        bankSel.value = recip.bankCode;
+        accIn.value = recip.account;
+      } else {
+        vibaIn.value = recip.handle || recip.name;
+      }
+      lstat.className = 'sm-lstat';
+      lstat.textContent = '';
+      suggBox.innerHTML = ''; suggBox.classList.remove('on');
+      showLookup = false;
+      lookupBox.style.display = 'none';
+      paintPop(); paintPeople(); paintAmount();
+    }
+
+    function makeHandleFromName(txt) {
+      var clean = String(txt || '').replace(/^@+/, '').trim();
+      var handleBody = clean.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 16);
+      return '@' + (handleBody || 'user');
+    }
+    function makeNameFromTag(txt) {
+      var clean = String(txt || '').replace(/^@+/, '').trim();
+      return clean.replace(/[_.-]+/g, ' ').replace(/\s+/g, ' ').replace(/\b\w/g, function (ch) { return ch.toUpperCase(); }) || 'Viba User';
+    }
+    function buildVibaRecip(raw) {
+      var v = String(raw || '').trim();
+      if (/^\d{11}$/.test(v)) {
+        return {
+          id: 'vb-' + v,
+          first: 'Viba',
+          name: 'Viba User ' + v.slice(-4),
+          handle: '@viba' + v.slice(-4),
+          bank: 'viba Wallet',
+          account: v,
+          bg: smPalette[v.length % smPalette.length],
+          mode: 'viba'
+        };
+      }
+      var isTag = v.charAt(0) === '@';
+      var handle = makeHandleFromName(v);
+      var displayName = isTag ? makeNameFromTag(v) : v.replace(/\s+/g, ' ').replace(/\b\w/g, function (ch) { return ch.toUpperCase(); });
+      return {
+        id: 'vb-' + handle.slice(1),
+        first: displayName.split(/\s+/)[0],
+        name: displayName,
+        handle: handle,
+        bank: 'viba Wallet',
+        account: handle,
+        bg: smPalette[handle.length % smPalette.length],
+        mode: 'viba'
+      };
+    }
+
     function runBankLookup() {
-      accIn.value = accIn.value.replace(/\D/g, '').slice(0, 10);
+      var raw = accIn.value;
+      if (/[@a-zA-Z]/.test(raw)) {
+        setMode('viba');
+        vibaIn.value = raw.trimStart();
+        vibaIn.focus();
+        runVibaLookup();
+        return;
+      }
+      accIn.value = raw.replace(/\D/g, '').slice(0, 10);
       var ac = accIn.value;
       var bc = bankSel.value;
       if (ac.length < 10) {
         selected = null; paintPop(); paintPeople(); paintAmount();
         lstat.className = 'sm-lstat';
-        lstat.textContent = ac.length ? (10 - ac.length) + ' more digits to verify account…' : 'Enter a 10-digit account number to pull up their profile';
+        lstat.textContent = ac.length ? (10 - ac.length) + ' more digits to verify account…' : 'Enter a 10-digit account number, @username, or name';
         return;
       }
       var seq = ++lookupSeq;
@@ -1690,12 +1770,13 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
         if (seq !== lookupSeq) return;
         var match = smContacts.find(function (c) { return c.account === ac; });
         var bankObj = banks.find(function (b) { return b.code === bc; }) || { name: 'Nigerian Bank' };
+        var found;
         if (match) {
-          selected = Object.assign({}, match, { bankCode: bc, bank: bankObj.name, mode: 'bank' });
+          found = Object.assign({}, match, { bankCode: bc, bank: bankObj.name, mode: 'bank' });
         } else {
           var apiName = (d && d.accountName) ? d.accountName : 'ACCOUNT HOLDER';
           var cleanName = apiName === 'DEMO ACCOUNT HOLDER' ? 'Tobi Johnson' : apiName;
-          selected = {
+          found = {
             id: 'acc-' + ac,
             first: cleanName.split(/\s+/)[0],
             name: cleanName,
@@ -1707,11 +1788,7 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
             mode: 'bank'
           };
         }
-        lstat.className = 'sm-lstat';
-        lstat.textContent = '';
-        showLookup = false;
-        lookupBox.style.display = 'none';
-        paintPop(); paintPeople(); paintAmount();
+        selectRecipient(found);
       }).catch(function (x) {
         if (seq !== lookupSeq) return;
         selected = null;
@@ -1721,47 +1798,102 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
       });
     }
     accIn.oninput = runBankLookup;
-    bankSel.onchange = function () { if (accIn.value.length === 10) runBankLookup(); };
+    bankSel.onchange = function () { if (accIn.value.length === 10 && /^\d{10}$/.test(accIn.value)) runBankLookup(); };
+
+    var lastSuggTop = null;
+    function renderSuggestions(items, showCustom) {
+      suggBox.innerHTML = '';
+      lastSuggTop = null;
+      var all = items.slice();
+      if (showCustom) all.push(showCustom);
+      if (!all.length) { suggBox.classList.remove('on'); return; }
+      lastSuggTop = all[0];
+      all.forEach(function (item) {
+        var row = el('button', 'sm-sg'); row.type = 'button';
+        var av = el('div', 'sm-sg-ava', smInitials(item.name));
+        av.style.background = item.bg;
+        var info = el('div', 'sm-sg-info');
+        info.appendChild(el('div', 'sm-sg-name', item.name));
+        info.appendChild(el('div', 'sm-sg-sub', item.handle + (item.isCustom ? ' · Send via @name' : (item.bank ? ' · ' + item.bank : ''))));
+        var go = el('span', 'sm-sg-go', item.isCustom ? 'Use' : 'Select');
+        row.appendChild(av); row.appendChild(info); row.appendChild(go);
+        row.onclick = function () {
+          var cleanRecip = Object.assign({}, item, { mode: 'viba' });
+          delete cleanRecip.isCustom;
+          selectRecipient(cleanRecip);
+        };
+        suggBox.appendChild(row);
+      });
+      suggBox.classList.add('on');
+    }
 
     function runVibaLookup() {
       var v = vibaIn.value.trim();
-      if (!(/^\d{11}$/.test(v) || /^@[a-z0-9_]{3,}$/i.test(v))) {
+      var q = v.replace(/^@+/, '').toLowerCase();
+      if (!v) {
         selected = null; paintPop(); paintPeople(); paintAmount();
+        suggBox.innerHTML = ''; suggBox.classList.remove('on'); lastSuggTop = null;
         lstat.className = 'sm-lstat';
-        lstat.textContent = 'Enter a @viba tag (e.g. @tunde) or 11-digit phone';
+        lstat.textContent = 'Type @username, a name, or 11-digit phone';
         return;
       }
-      if (/0000$/.test(v)) {
+      if (/^\d{11}$/.test(v)) {
+        suggBox.innerHTML = ''; suggBox.classList.remove('on'); lastSuggTop = null;
+        if (/0000$/.test(v)) {
+          selected = null; paintPop(); paintPeople(); paintAmount();
+          lstat.className = 'sm-lstat err';
+          lstat.textContent = 'Viba user not found';
+          return;
+        }
+        selectRecipient(buildVibaRecip(v));
+        return;
+      }
+      if (/^@[a-z0-9_]+$/i.test(v) && /0000$/.test(v)) {
         selected = null; paintPop(); paintPeople(); paintAmount();
+        suggBox.innerHTML = ''; suggBox.classList.remove('on'); lastSuggTop = null;
         lstat.className = 'sm-lstat err';
         lstat.textContent = 'Viba user not found';
         return;
       }
-      var match = smContacts.find(function (c) { return c.handle.toLowerCase() === v.toLowerCase(); });
-      if (match) {
-        selected = Object.assign({}, match, { mode: 'viba' });
-      } else {
-        var displayName = v.charAt(0) === '@'
-          ? v.slice(1).replace(/[_-]+/g, ' ').replace(/\b\w/g, function (ch) { return ch.toUpperCase(); })
-          : 'Viba User ' + v.slice(-4);
-        selected = {
-          id: 'vb-' + v,
-          first: displayName.split(/\s+/)[0],
-          name: displayName,
-          handle: v.charAt(0) === '@' ? v.toLowerCase() : '@viba' + v.slice(-4),
-          bank: 'viba Wallet',
-          account: v,
-          bg: smPalette[v.length % smPalette.length],
-          mode: 'viba'
-        };
+      // Exact saved @handle match pops up profile card immediately
+      var exactHandle = v.charAt(0) === '@'
+        ? smContacts.find(function (c) { return c.handle && c.handle.toLowerCase() === v.toLowerCase(); })
+        : null;
+      if (exactHandle) {
+        selectRecipient(Object.assign({}, exactHandle, { mode: 'viba' }));
+        return;
       }
+      // Search saved contacts by @username, full name, first name, or account number
+      var matches = smContacts.filter(function (c) {
+        return (c.handle && c.handle.toLowerCase().indexOf(q) >= 0) ||
+          (c.name && c.name.toLowerCase().indexOf(q) >= 0) ||
+          (c.first && c.first.toLowerCase().indexOf(q) >= 0) ||
+          (c.account && c.account.indexOf(q) >= 0);
+      }).slice(0, 4);
+
+      var exactMatch = matches.some(function (c) {
+        return (c.handle && c.handle.toLowerCase() === ('@' + q)) ||
+          (c.name && c.name.toLowerCase() === q);
+      });
+      var canCustom = (/^@[a-z0-9_]{2,}$/i.test(v) || /^[a-zA-Z][a-zA-Z0-9 .'-]{1,}$/.test(v)) && !exactMatch;
+      var customItem = canCustom ? Object.assign(buildVibaRecip(v), { isCustom: true }) : null;
+
+      selected = null; paintPop(); paintPeople(); paintAmount();
       lstat.className = 'sm-lstat';
-      lstat.textContent = '';
-      showLookup = false;
-      lookupBox.style.display = 'none';
-      paintPop(); paintPeople(); paintAmount();
+      lstat.textContent = matches.length
+        ? 'Tap a profile below or press Enter'
+        : (customItem ? 'Ready to send to ' + customItem.handle + ' — tap below or press Enter' : 'Keep typing @username, name, or 11-digit phone');
+      renderSuggestions(matches, customItem);
     }
     vibaIn.oninput = runVibaLookup;
+    vibaIn.onkeydown = function (e) {
+      if (e.key === 'Enter' && lastSuggTop) {
+        e.preventDefault();
+        var cleanRecip = Object.assign({}, lastSuggTop, { mode: 'viba' });
+        delete cleanRecip.isCustom;
+        selectRecipient(cleanRecip);
+      }
+    };
 
     // Particle Orb Animation
     var orbRaf = 0;
@@ -1911,7 +2043,11 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
         sendingScr.classList.remove('on');
         sendingNow = false;
         refresh();
-        if (!smContacts.some(function (c) { return c.account === recip.account; }) && recip.mode !== 'viba') {
+        var alreadySaved = smContacts.some(function (c) {
+          return (recip.account && c.account === recip.account) ||
+            (recip.handle && c.handle && c.handle.toLowerCase() === recip.handle.toLowerCase());
+        });
+        if (!alreadySaved) {
           smContacts.unshift(recip);
         }
         var d = arr[0] || {};
