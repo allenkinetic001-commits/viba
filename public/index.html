@@ -262,9 +262,16 @@ nav{flex:none;position:relative;z-index:6;background:var(--card);border-top:1px 
 .sm-pop-meta{font-size:12px;font-weight:500;color:var(--mute);margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sm-pop-chg{border:0;background:var(--tint);color:var(--g-d);font:inherit;font-size:12px;font-weight:700;padding:7px 11px;border-radius:99px;cursor:pointer;flex:none}
 /* Amount Card */
-.sm-amt-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px 14px 14px;text-align:center;box-shadow:0 6px 20px -14px rgba(17,34,24,.14);flex:none}
-.sm-amt{font-size:40px;font-weight:800;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--ink);min-height:44px}
-.sm-amt .sm-dec{color:var(--mute);font-weight:700;font-size:.66em;opacity:.65}
+.sm-amt-card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px 14px 14px;text-align:center;box-shadow:0 6px 20px -14px rgba(17,34,24,.14);flex:none}
+.sm-amt{display:inline-flex;align-items:baseline;justify-content:center;gap:1px;font-size:40px;font-weight:800;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--ink);min-height:44px;max-width:100%;cursor:text;padding:2px 8px;border-radius:14px;border:1.5px solid transparent;transition:border-color .16s,background .16s}
+.sm-amt:focus-within{border-color:var(--line);background:var(--bg)}
+.sm-amt-cur{flex:none}
+.sm-amt-in{border:0;background:transparent;color:var(--ink);font:inherit;letter-spacing:inherit;font-variant-numeric:tabular-nums;text-align:center;outline:none;padding:0;margin:0;min-width:1ch;max-width:210px;width:4.4ch;caret-color:var(--g)}
+.sm-amt-in::placeholder{color:var(--mute);opacity:.5}
+.sm-amt .sm-dec{color:var(--mute);font-weight:700;font-size:.66em;opacity:.65;flex:none}
+.sm-amt-clr{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;border:0;background:var(--bg);color:var(--mute);display:grid;place-items:center;cursor:pointer;font-size:13px;font-weight:700;line-height:1;transition:transform .12s,color .12s}
+.sm-amt-clr:active{transform:scale(.9)}
+.sm-amt-clr:hover{color:var(--ink)}
 .sm-to{margin-top:8px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute);font-weight:500;max-width:100%}
 .sm-to .sm-mini{width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;font-size:9px;font-weight:800;color:#fff;flex:none}
 .sm-to b{color:var(--ink);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
@@ -1431,7 +1438,58 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
 
     // Amount card
     var amtCard = el('div', 'sm-amt-card');
+    var amtClr = el('button', 'sm-amt-clr', '✕'); amtClr.type = 'button'; amtClr.setAttribute('aria-label', 'Clear amount');
+    amtClr.onclick = function () {
+      amtStr = '';
+      txRef = uid();
+      errEl.textContent = '';
+      paintAmount();
+      amtIn.focus();
+    };
     var amtDisp = el('div', 'sm-amt');
+    var amtCur = el('span', 'sm-amt-cur', '₦');
+    var amtIn = document.createElement('input');
+    amtIn.className = 'sm-amt-in';
+    amtIn.type = 'text';
+    amtIn.setAttribute('inputmode', 'decimal');
+    amtIn.setAttribute('aria-label', 'Amount to send');
+    amtIn.placeholder = '0';
+    amtIn.autocomplete = 'off';
+    amtIn.maxLength = 12;
+    var amtDec = el('span', 'sm-dec', '.00');
+    amtDisp.appendChild(amtCur); amtDisp.appendChild(amtIn); amtDisp.appendChild(amtDec);
+    amtDisp.onclick = function () { if (document.activeElement !== amtIn) amtIn.focus(); };
+
+    function sanitizeAmt(raw) {
+      var s = String(raw || '').replace(/[^0-9.]/g, '');
+      var dot = s.indexOf('.');
+      if (dot >= 0) {
+        s = s.slice(0, dot + 1) + s.slice(dot + 1).replace(/\./g, '').slice(0, 2);
+      }
+      var pts = s.split('.');
+      pts[0] = pts[0].replace(/^0+(?=\d)/, '').slice(0, 8);
+      return pts.length > 1 ? pts[0] + '.' + pts[1] : pts[0];
+    }
+    amtIn.onfocus = function () {
+      amtIn.value = amtStr === '0' ? '' : amtStr;
+      paintAmount(true);
+    };
+    amtIn.onblur = function () {
+      if (!amtStr) amtStr = '0';
+      paintAmount(false);
+    };
+    amtIn.oninput = function () {
+      var clean = sanitizeAmt(amtIn.value);
+      amtStr = clean;
+      if (amtIn.value !== clean) amtIn.value = clean;
+      txRef = uid();
+      errEl.textContent = '';
+      paintAmount(true);
+    };
+    amtIn.onkeydown = function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); amtIn.blur(); }
+    };
+
     var toLine = el('div', 'sm-to');
     var presets = el('div', 'sm-presets');
     var presetVals = [500, 1000, 5000, 10000];
@@ -1447,7 +1505,7 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
       presets.appendChild(b);
       return { v: v, el: b };
     });
-    amtCard.appendChild(amtDisp); amtCard.appendChild(toLine); amtCard.appendChild(presets);
+    amtCard.appendChild(amtClr); amtCard.appendChild(amtDisp); amtCard.appendChild(el('br')); amtCard.appendChild(toLine); amtCard.appendChild(presets);
     body.appendChild(amtCard);
 
     // From / Note card
@@ -1481,15 +1539,16 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
       kb.onclick = function () {
         errEl.textContent = '';
         txRef = uid();
+        var cur = amtStr || '0';
         if (k === 'del') {
-          amtStr = amtStr.length > 1 ? amtStr.slice(0, -1) : '0';
+          amtStr = cur.length > 1 ? cur.slice(0, -1) : '0';
         } else if (k === '.') {
-          if (amtStr.indexOf('.') < 0) amtStr += '.';
+          if (cur.indexOf('.') < 0) amtStr = cur + '.';
         } else {
-          if (amtStr === '0') amtStr = k;
-          else if (amtStr.indexOf('.') >= 0 && amtStr.split('.')[1].length >= 2) return;
-          else if (amtStr.replace('.', '').length >= 8) return;
-          else amtStr += k;
+          if (cur === '0') amtStr = k;
+          else if (cur.indexOf('.') >= 0 && cur.split('.')[1].length >= 2) return;
+          else if (cur.replace('.', '').length >= 8) return;
+          else amtStr = cur + k;
         }
         paintAmount();
       };
@@ -1551,6 +1610,7 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
+      window.removeEventListener('keydown', onKeyDown);
       if (activeSmClose === closeAll) activeSmClose = null;
       ov.classList.remove('open');
       ov.setAttribute('aria-hidden', 'true');
@@ -1634,15 +1694,30 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
       popSlot.appendChild(card);
     }
 
-    function paintAmount() {
-      var val = Number(amtStr) || 0;
-      var formatted = smFormatNum(amtStr);
-      if (amtStr.indexOf('.') >= 0) {
-        var sp = formatted.split('.');
-        amtDisp.innerHTML = '₦' + sp[0] + '<span class="sm-dec">.' + (sp[1] || '') + '</span>';
+    function paintAmount(fromTyping) {
+      var raw = amtStr || '';
+      var val = Number(raw) || 0;
+      var isFocused = document.activeElement === amtIn;
+      if (fromTyping || isFocused) {
+        if (amtIn.value !== raw) amtIn.value = raw;
+        amtDec.style.display = raw.indexOf('.') >= 0 ? 'none' : 'inline';
+        amtDec.textContent = raw.length ? '.00' : '';
       } else {
-        amtDisp.innerHTML = '₦' + formatted + '<span class="sm-dec">.00</span>';
+        var display = raw ? smFormatNum(raw) : '0';
+        if (raw.indexOf('.') >= 0) {
+          var sp = display.split('.');
+          amtIn.value = sp[0] + '.' + (sp[1] || '');
+          amtDec.style.display = 'none';
+        } else {
+          amtIn.value = display;
+          amtDec.style.display = 'inline';
+          amtDec.textContent = '.00';
+        }
       }
+      var len = Math.max(1, (amtIn.value || '0').length);
+      amtIn.style.width = Math.min(11, len + 0.35) + 'ch';
+      amtClr.style.display = val > 0 || (raw.length > 0 && raw !== '0') ? 'grid' : 'none';
+
       toLine.innerHTML = '';
       if (selected) {
         toLine.appendChild(document.createTextNode('to '));
@@ -1704,6 +1779,9 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
       suggBox.innerHTML = ''; suggBox.classList.remove('on');
       showLookup = false;
       lookupBox.style.display = 'none';
+      if (document.activeElement === accIn || document.activeElement === vibaIn) {
+        document.activeElement.blur();
+      }
       paintPop(); paintPeople(); paintAmount();
     }
 
@@ -2100,9 +2178,33 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
         resetThumb();
       }
     }
+    function onKeyDown(e) {
+      if (closed || sendingNow || rcptScr.classList.contains('on')) return;
+      var tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      var k = e.key;
+      if (/^[0-9]$/.test(k) || k === '.' || k === 'Backspace') {
+        e.preventDefault();
+        errEl.textContent = '';
+        txRef = uid();
+        var cur = amtStr || '0';
+        if (k === 'Backspace') {
+          amtStr = cur.length > 1 ? cur.slice(0, -1) : '0';
+        } else if (k === '.') {
+          if (cur.indexOf('.') < 0) amtStr = cur + '.';
+        } else {
+          if (cur === '0') amtStr = k;
+          else if (cur.indexOf('.') >= 0 && cur.split('.')[1].length >= 2) return;
+          else if (cur.replace('.', '').length >= 8) return;
+          else amtStr = cur + k;
+        }
+        paintAmount();
+      }
+    }
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('pointercancel', onPointerUp);
+    window.addEventListener('keydown', onKeyDown);
     slideTrack.addEventListener('keydown', function (e) {
       if ((e.key === 'Enter' || e.key === ' ') && !slideTrack.classList.contains('disabled')) {
         e.preventDefault();
