@@ -208,6 +208,127 @@ nav{flex:none;position:relative;z-index:6;background:var(--card);border-top:1px 
 .two>div{cursor:pointer}
 .two>div:active{transform:scale(.98)}
 .noti-dot{width:8px;height:8px;border-radius:50%;background:var(--g);flex:none;margin-right:8px;display:inline-block}
+/* ---------- Send Money Interactive Overlay ---------- */
+#sm-ov{position:absolute;inset:0;z-index:26;background:var(--card);color:var(--ink);display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateY(28px);transition:opacity .26s ease,transform .34s cubic-bezier(.22,1,.36,1)}
+#sm-ov.open{opacity:1;pointer-events:auto;transform:none}
+.sm-top{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 10px;flex:none}
+.sm-top h3{font-size:16.5px;font-weight:700;letter-spacing:-.01em}
+.sm-ic{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:transform .14s,background .14s;flex:none}
+.sm-ic:active{transform:scale(.93)}
+.sm-ic svg{width:18px;height:18px}
+.sm-body{flex:1;min-height:0;overflow-y:auto;padding:2px 16px 10px;display:flex;flex-direction:column;gap:12px}
+.sm-body::-webkit-scrollbar{display:none}
+.sm-ppl{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;padding:4px 2px 6px;flex:none;scrollbar-width:none}
+.sm-ppl::-webkit-scrollbar{display:none}
+.sm-p{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;color:var(--mute);font:inherit;font-size:12px;font-weight:600;width:58px;flex:none;transition:transform .15s}
+.sm-p:active{transform:scale(.94)}
+.sm-p.on{color:var(--ink);font-weight:700}
+.sm-ring{position:relative;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;padding:2px;border:2px solid transparent;transition:border-color .2s,transform .2s}
+.sm-p.on .sm-ring{border-color:var(--ink)}
+.sm-p.new .sm-ring{border:1.5px dashed #b9c4bc;background:var(--bg);color:var(--ink)}
+.sm-ava{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;letter-spacing:-.02em;overflow:hidden;position:relative}
+.sm-chk{position:absolute;right:-2px;bottom:-2px;width:18px;height:18px;border-radius:50%;background:var(--g);color:#fff;border:2px solid var(--card);display:grid;place-items:center;font-size:10px;font-weight:800;transform:scale(0);transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.sm-p.on .sm-chk{transform:scale(1)}
+.sm-lookup{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:8px;flex:none}
+.sm-seg{display:flex;gap:4px;background:var(--line);padding:3px;border-radius:99px}
+.sm-seg button{flex:1;border:0;background:none;border-radius:99px;padding:6px 10px;font:inherit;font-size:12px;font-weight:700;color:var(--mute);cursor:pointer;transition:background .18s,color .18s}
+.sm-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.sm-lrow{display:flex;gap:8px}
+.sm-in{width:100%;min-width:0;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 12px;font:inherit;font-size:14px;font-weight:600;outline:none;transition:border-color .15s}
+.sm-in:focus{border-color:var(--ink)}
+.sm-in.acc{letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.sm-lstat{font-size:12px;font-weight:600;color:var(--mute);min-height:16px;padding:0 2px}
+.sm-lstat.err{color:var(--red)}
+/* Profile Pop-Up Card */
+@keyframes smPopIn{0%{opacity:0;transform:translateY(10px) scale(.92)}65%{opacity:1;transform:translateY(-2px) scale(1.02)}100%{opacity:1;transform:none}}
+.sm-pop{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--g);border-radius:20px;padding:12px 13px;box-shadow:0 12px 28px -12px rgba(15,168,74,.28);animation:smPopIn .36s cubic-bezier(.22,1,.36,1) both;flex:none}
+.sm-pop-ava{position:relative;width:46px;height:46px;border-radius:50%;flex:none}
+.sm-pop-ava .sm-ava{font-size:16px}
+.sm-pop-ava .sm-v{position:absolute;right:-2px;bottom:-2px;width:18px;height:18px;border-radius:50%;background:var(--g);color:#fff;border:2px solid var(--card);display:grid;place-items:center;font-size:10px;font-weight:800}
+.sm-pop-info{min-width:0;flex:1}
+.sm-pop-name{font-size:14.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-pop-meta{font-size:12px;font-weight:500;color:var(--mute);margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-pop-chg{border:0;background:var(--tint);color:var(--g-d);font:inherit;font-size:12px;font-weight:700;padding:7px 11px;border-radius:99px;cursor:pointer;flex:none}
+/* Amount Card */
+.sm-amt-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px 14px 14px;text-align:center;box-shadow:0 6px 20px -14px rgba(17,34,24,.14);flex:none}
+.sm-amt{font-size:40px;font-weight:800;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--ink);min-height:44px}
+.sm-amt .sm-dec{color:var(--mute);font-weight:700;font-size:.66em;opacity:.65}
+.sm-to{margin-top:8px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute);font-weight:500;max-width:100%}
+.sm-to .sm-mini{width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;font-size:9px;font-weight:800;color:#fff;flex:none}
+.sm-to b{color:var(--ink);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.sm-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:14px}
+.sm-pre{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 4px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums;transition:all .16s}
+.sm-pre.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.sm-pre:active{transform:scale(.95)}
+/* Meta rows */
+.sm-meta{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:0 14px;flex:none}
+.sm-mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;font-size:13px}
+.sm-mrow+.sm-mrow{border-top:1px solid var(--line)}
+.sm-mrow>span{color:var(--mute);font-weight:500;flex:none}
+.sm-mrow strong{font-weight:700;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px}
+.sm-mrow input{border:0;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:600;text-align:right;width:100%;outline:none}
+.sm-mrow input::placeholder{color:var(--mute);font-weight:500}
+.sm-err{color:var(--red);font-size:12.5px;font-weight:700;text-align:center;min-height:16px;margin:-4px 0}
+/* Keypad */
+.sm-dock{flex:none;padding:6px 16px calc(16px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+.sm-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.sm-k{border:0;background:var(--bg);color:var(--ink);border-radius:14px;height:44px;font:inherit;font-size:20px;font-weight:700;cursor:pointer;display:grid;place-items:center;transition:transform .08s,background .12s;user-select:none}
+.sm-k:active{transform:scale(.94);background:var(--tint2)}
+.sm-k svg{width:20px;height:20px}
+/* Slide to send */
+.sm-slide{position:relative;height:54px;border-radius:99px;background:#111714;color:#fff;overflow:hidden;user-select:none;touch-action:none;display:flex;align-items:center;justify-content:center;transition:opacity .2s}
+.sm-slide.disabled{opacity:.42}
+:root[data-theme="dark"] .sm-slide{background:#eaf6ee;color:#112218}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .sm-slide{background:#eaf6ee;color:#112218}}
+.sm-slide-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(29,227,84,.28),rgba(29,227,84,.12));pointer-events:none}
+.sm-slide-txt{font-size:14.5px;font-weight:700;letter-spacing:.01em;pointer-events:none;transition:opacity .15s}
+.sm-thumb{position:absolute;left:4px;top:4px;width:46px;height:46px;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:grab;box-shadow:0 4px 14px rgba(0,0,0,.22);z-index:2}
+.sm-thumb:active{cursor:grabbing;transform:scale(.96)}
+.sm-thumb svg{width:19px;height:19px}
+/* Sending Particle Orb Screen */
+.sm-sending{position:absolute;inset:0;z-index:30;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;opacity:0;pointer-events:none;transition:opacity .25s}
+.sm-sending.on{opacity:1;pointer-events:auto}
+.sm-orb-wrap{width:170px;height:170px;position:relative;display:grid;place-items:center}
+.sm-sending p{font-size:15px;font-weight:700;color:var(--ink)}
+/* Perforated Receipt Screen */
+.sm-rcpt-scr{position:absolute;inset:0;z-index:32;background:var(--bg);display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateY(24px);transition:opacity .28s ease,transform .35s cubic-bezier(.22,1,.36,1)}
+.sm-rcpt-scr.on{opacity:1;pointer-events:auto;transform:none}
+.sm-rcpt-wrap{flex:1;overflow-y:auto;padding:12px 18px 20px;display:flex;flex-direction:column;justify-content:center}
+.sm-rcpt-card{position:relative;background:var(--card);border-radius:26px 26px 8px 8px;padding:24px 18px 28px;text-align:center;box-shadow:0 16px 40px -20px rgba(10,30,18,.22);border:1px solid var(--line);border-bottom:0;margin-bottom:14px}
+.sm-rcpt-card::after{content:'';position:absolute;left:-1px;right:-1px;bottom:-10px;height:12px;background:radial-gradient(circle at 10px 10px,var(--bg) 6px,transparent 6.5px) repeat-x;background-size:20px 12px}
+.sm-r-ava{position:relative;width:58px;height:58px;margin:0 auto 12px}
+.sm-r-ava .sm-ava{font-size:20px}
+.sm-r-ava .sm-v{position:absolute;right:-2px;bottom:-2px;width:21px;height:21px;border-radius:50%;background:var(--g);color:#fff;border:2.5px solid var(--card);display:grid;place-items:center;font-size:11px;font-weight:800}
+.sm-r-amt{font-size:36px;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.sm-r-amt span{color:var(--mute);font-size:.66em}
+.sm-r-to{margin-top:6px;font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.04em}
+.sm-r-pill{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:5px 12px;border-radius:99px;background:var(--tint);color:var(--g-d);font-size:12px;font-weight:700}
+.sm-r-pill.p{background:#fef3c7;color:#b45309}
+.sm-r-rows{margin-top:18px;border-top:1px dashed var(--line);padding-top:12px;text-align:left}
+.sm-r-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;font-size:13px}
+.sm-r-row>span{color:var(--mute);font-weight:500}
+.sm-r-row strong{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:6px;text-align:right}
+.sm-r-copy{border:0;background:var(--bg);color:var(--mute);width:24px;height:24px;border-radius:6px;display:inline-grid;place-items:center;cursor:pointer}
+.sm-r-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 18px calc(20px + env(safe-area-inset-bottom,0px));flex:none}
+.sm-btn2{min-height:50px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+.sm-btn1{min-height:50px;border-radius:99px;border:0;background:#111714;color:#fff;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+:root[data-theme="dark"] .sm-btn1{background:#eaf6ee;color:#112218}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .sm-btn1{background:#eaf6ee;color:#112218}}
+@media(max-height:720px){
+  .sm-top{padding:calc(8px + env(safe-area-inset-top,0px)) 14px 6px}
+  .sm-body{gap:9px;padding:0 14px 8px}
+  .sm-ring{width:46px;height:46px}
+  .sm-amt-card{padding:12px 12px 10px}
+  .sm-amt{font-size:34px;min-height:38px}
+  .sm-presets{margin-top:10px}
+  .sm-pre{padding:6px 3px}
+  .sm-mrow{padding:8px 0}
+  .sm-dock{padding:6px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+  .sm-keys{gap:5px;margin-bottom:8px}
+  .sm-k{height:38px;font-size:18px}
+  .sm-slide{height:48px}
+  .sm-thumb{width:40px;height:40px}
+}
 </style>
 </head>
 <body>
@@ -244,6 +365,7 @@ nav{flex:none;position:relative;z-index:6;background:var(--card);border-top:1px 
 <div class="veil"></div>
 <div id="sheet" aria-hidden="true"><div class="sp" role="dialog" aria-modal="true" aria-labelledby="st"><div class="grab"></div><div class="sh"><h3 id="st"></h3><button class="x" id="sx" type="button" aria-label="Close">✕</button></div><div id="sb"></div></div></div>
 <div id="login"></div>
+<div id="sm-ov" aria-hidden="true"></div>
 <main class="scroll">
   <header>
     <div class="av"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="24" viewBox="0 0 100 80" role="img" aria-label="viba logo"><rect x="43" y="6" width="14" height="10" rx="2" fill="#1de354"/><path d="M30 14h40c13 0 22 12 22 28s-9 24-22 24H30C17 66 8 58 8 42s9-28 22-28z" fill="#1de354"/><rect x="15" y="26" width="38" height="11" rx="5.5" fill="#fff"/><rect x="74" y="26" width="10" height="11" rx="5" fill="#fff"/><rect x="57" y="16" width="14" height="52" rx="2" fill="#222"/><rect x="60" y="22" width="8" height="3" fill="#1de354"/><rect x="60" y="31" width="8" height="3" fill="#1de354"/><rect x="60" y="40" width="8" height="3" fill="#1de354"/><rect x="60" y="49" width="8" height="3" fill="#1de354"/><rect x="4" y="66" width="92" height="7" rx="2" fill="#222"/><rect x="34" y="70" width="32" height="6" rx="2" fill="#222"/><circle cx="20" cy="73" r="7" fill="#222"/><circle cx="20" cy="73" r="3" fill="#fff"/><circle cx="80" cy="73" r="7" fill="#222"/><circle cx="80" cy="73" r="3" fill="#fff"/></svg></div>
@@ -1203,12 +1325,678 @@ document.querySelectorAll('[data-t]').forEach(function(b){b.addEventListener('cl
     btn('Done').onclick = hide;
   };
 
+  /* ---------- Enhanced Send Money Experience ---------- */
+  var smContacts = [
+    { id: 'c1', first: 'Tunde', name: 'Tunde Ade', handle: '@tundeade', bankCode: '058', bank: 'GTBank', account: '0123456789', bg: 'linear-gradient(135deg,#0f766e,#14b8a6)' },
+    { id: 'c2', first: 'Amaka', name: 'Amaka Obi', handle: '@amakaobi', bankCode: '044', bank: 'Access Bank', account: '0098765432', bg: 'linear-gradient(135deg,#c2410c,#fb923c)' },
+    { id: 'c3', first: 'Chidi', name: 'Chidi Eze', handle: '@chidieze', bankCode: '057', bank: 'Zenith Bank', account: '2109876543', bg: 'linear-gradient(135deg,#1d4ed8,#60a5fa)' },
+    { id: 'c4', first: 'Zainab', name: 'Zainab Bello', handle: '@zainab', bankCode: '011', bank: 'First Bank', account: '3012345678', bg: 'linear-gradient(135deg,#7e22ce,#c084fc)' },
+    { id: 'c5', first: 'Kemi', name: 'Kemi Balogun', handle: '@kemib', bankCode: '033', bank: 'UBA', account: '2045678901', bg: 'linear-gradient(135deg,#be123c,#fb7185)' }
+  ];
+  var smPalette = ['linear-gradient(135deg,#0a7a35,#22c55e)','linear-gradient(135deg,#0f766e,#2dd4bf)','linear-gradient(135deg,#1e40af,#3b82f6)','linear-gradient(135deg,#9a3412,#f97316)','linear-gradient(135deg,#6b21a8,#a855f7)'];
+  function smInitials(n) {
+    var parts = String(n || 'U').trim().split(/\s+/);
+    return ((parts[0] || '')[0] || 'U').toUpperCase() + (parts[1] ? parts[1][0].toUpperCase() : '');
+  }
+  function smFormatNum(s) {
+    var clean = String(s || '0');
+    var pts = clean.split('.');
+    var intPart = Number(pts[0] || 0).toLocaleString('en-NG');
+    return pts.length > 1 ? intPart + '.' + pts[1].slice(0, 2) : intPart;
+  }
+
+  var activeSmClose = null;
+  function openSendMoney(initialMode) {
+    if (activeSmClose) activeSmClose(true);
+    hide();
+    var ov = document.getElementById('sm-ov');
+    var sendMode = initialMode === 'viba' ? 'viba' : 'bank';
+    var showLookup = true;
+    var selected = null;
+    var banks = [
+      { code: '044', name: 'Access Bank' },
+      { code: '058', name: 'GTBank' },
+      { code: '011', name: 'First Bank' },
+      { code: '033', name: 'UBA' },
+      { code: '057', name: 'Zenith Bank' },
+      { code: '070', name: 'Fidelity Bank' }
+    ];
+    var amtStr = '1000';
+    var noteText = '';
+    var txRef = uid();
+    var lookupSeq = 0;
+
+    ov.innerHTML = '';
+    ov.classList.add('open');
+    ov.setAttribute('aria-hidden', 'false');
+
+    // Top bar
+    var top = el('div', 'sm-top');
+    var backBtn = el('button', 'sm-ic'); backBtn.type = 'button'; backBtn.setAttribute('aria-label', 'Close');
+    backBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
+    var titleEl = el('h3', 0, 'Send money');
+    var searchBtn = el('button', 'sm-ic'); searchBtn.type = 'button'; searchBtn.setAttribute('aria-label', 'Lookup account');
+    searchBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+    top.appendChild(backBtn); top.appendChild(titleEl); top.appendChild(searchBtn);
+    ov.appendChild(top);
+
+    // Body
+    var body = el('div', 'sm-body');
+    ov.appendChild(body);
+
+    // Recipients row
+    var ppl = el('div', 'sm-ppl');
+    body.appendChild(ppl);
+
+    // Account number lookup box
+    var lookupBox = el('div', 'sm-lookup');
+    var seg = el('div', 'sm-seg');
+    var segBank = el('button', 0, 'Bank account'); segBank.type = 'button';
+    var segViba = el('button', 0, 'Viba tag / phone'); segViba.type = 'button';
+    seg.appendChild(segBank); seg.appendChild(segViba);
+    lookupBox.appendChild(seg);
+
+    var bankFields = el('div', 'sm-lrow');
+    var bankSel = el('select', 'sm-in'); bankSel.style.flex = '0 0 42%';
+    var accIn = el('input', 'sm-in acc'); accIn.type = 'text'; accIn.setAttribute('inputmode', 'numeric'); accIn.maxLength = 10; accIn.placeholder = '10-digit account'; accIn.autocomplete = 'off';
+    bankFields.appendChild(bankSel); bankFields.appendChild(accIn);
+    lookupBox.appendChild(bankFields);
+
+    var vibaFields = el('div', 'sm-lrow'); vibaFields.style.display = 'none';
+    var vibaIn = el('input', 'sm-in'); vibaIn.type = 'text'; vibaIn.placeholder = '@friend or 08012345678'; vibaIn.autocomplete = 'off';
+    vibaFields.appendChild(vibaIn);
+    lookupBox.appendChild(vibaFields);
+
+    var lstat = el('div', 'sm-lstat', 'Enter a 10-digit account number to pull up their profile');
+    lookupBox.appendChild(lstat);
+    body.appendChild(lookupBox);
+
+    // Pop-up verified profile card slot
+    var popSlot = el('div');
+    body.appendChild(popSlot);
+
+    // Amount card
+    var amtCard = el('div', 'sm-amt-card');
+    var amtDisp = el('div', 'sm-amt');
+    var toLine = el('div', 'sm-to');
+    var presets = el('div', 'sm-presets');
+    var presetVals = [500, 1000, 5000, 10000];
+    var preBtns = presetVals.map(function (v) {
+      var b = el('button', 'sm-pre', '₦' + v.toLocaleString('en-NG'));
+      b.type = 'button';
+      b.onclick = function () {
+        amtStr = String(v);
+        txRef = uid();
+        errEl.textContent = '';
+        paintAmount();
+      };
+      presets.appendChild(b);
+      return { v: v, el: b };
+    });
+    amtCard.appendChild(amtDisp); amtCard.appendChild(toLine); amtCard.appendChild(presets);
+    body.appendChild(amtCard);
+
+    // From / Note card
+    var meta = el('div', 'sm-meta');
+    var fromRow = el('div', 'sm-mrow');
+    fromRow.appendChild(el('span', 0, 'From'));
+    var fromVal = el('strong', 0, 'viba Main · ' + naira(isNaN(bal) ? 0 : bal));
+    fromRow.appendChild(fromVal);
+    var noteRow = el('div', 'sm-mrow');
+    noteRow.appendChild(el('span', 0, 'Note'));
+    var noteIn = el('input'); noteIn.type = 'text'; noteIn.maxLength = 40; noteIn.placeholder = 'Dinner, rent, thanks…';
+    noteIn.oninput = function () { noteText = noteIn.value; };
+    noteRow.appendChild(noteIn);
+    meta.appendChild(fromRow); meta.appendChild(noteRow);
+    body.appendChild(meta);
+
+    var errEl = el('div', 'sm-err');
+    body.appendChild(errEl);
+
+    // Bottom Dock (Keypad + Slide to send)
+    var dock = el('div', 'sm-dock');
+    var keys = el('div', 'sm-keys');
+    ['1','2','3','4','5','6','7','8','9','.','0','del'].forEach(function (k) {
+      var kb = el('button', 'sm-k'); kb.type = 'button';
+      if (k === 'del') {
+        kb.setAttribute('aria-label', 'Backspace');
+        kb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 6H9l-6 6 6 6h12z"/><path d="m13 10 4 4m0-4-4 4"/></svg>';
+      } else {
+        kb.textContent = k;
+      }
+      kb.onclick = function () {
+        errEl.textContent = '';
+        txRef = uid();
+        if (k === 'del') {
+          amtStr = amtStr.length > 1 ? amtStr.slice(0, -1) : '0';
+        } else if (k === '.') {
+          if (amtStr.indexOf('.') < 0) amtStr += '.';
+        } else {
+          if (amtStr === '0') amtStr = k;
+          else if (amtStr.indexOf('.') >= 0 && amtStr.split('.')[1].length >= 2) return;
+          else if (amtStr.replace('.', '').length >= 8) return;
+          else amtStr += k;
+        }
+        paintAmount();
+      };
+      keys.appendChild(kb);
+    });
+    dock.appendChild(keys);
+
+    var slideTrack = el('div', 'sm-slide disabled');
+    slideTrack.setAttribute('role', 'slider');
+    slideTrack.setAttribute('aria-label', 'Slide to send money');
+    slideTrack.setAttribute('tabindex', '0');
+    var slideFill = el('div', 'sm-slide-fill');
+    var slideTxt = el('span', 'sm-slide-txt', 'Slide to send');
+    var thumb = el('div', 'sm-thumb');
+    thumb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
+    slideTrack.appendChild(slideFill); slideTrack.appendChild(slideTxt); slideTrack.appendChild(thumb);
+    dock.appendChild(slideTrack);
+    ov.appendChild(dock);
+
+    // Sending Particle Orb Overlay
+    var sendingScr = el('div', 'sm-sending');
+    var orbWrap = el('div', 'sm-orb-wrap');
+    var orbCanvas = document.createElement('canvas'); orbCanvas.width = 340; orbCanvas.height = 340;
+    orbCanvas.style.width = '170px'; orbCanvas.style.height = '170px';
+    orbWrap.appendChild(orbCanvas);
+    var sendLabel = el('p', 0, 'Sending…');
+    sendingScr.appendChild(orbWrap); sendingScr.appendChild(sendLabel);
+    ov.appendChild(sendingScr);
+
+    // Receipt Overlay
+    var rcptScr = el('div', 'sm-rcpt-scr');
+    ov.appendChild(rcptScr);
+
+    function fillBanks() {
+      bankSel.innerHTML = '';
+      banks.forEach(function (b) {
+        var o = document.createElement('option'); o.value = b.code; o.textContent = b.name;
+        bankSel.appendChild(o);
+      });
+      bankSel.value = '058';
+    }
+    fillBanks();
+    api('GET', '/api/banks').then(function (l) {
+      if (Array.isArray(l) && l.length) {
+        var cur = bankSel.value;
+        banks = l;
+        fillBanks();
+        if (banks.some(function (b) { return b.code === cur; })) bankSel.value = cur;
+      }
+    }).catch(function () {});
+
+    var closed = false;
+    var focusTimer = 0;
+    function closeAll(immediate) {
+      if (closed) return;
+      closed = true;
+      if (focusTimer) clearTimeout(focusTimer);
+      stopOrb();
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+      if (activeSmClose === closeAll) activeSmClose = null;
+      ov.classList.remove('open');
+      ov.setAttribute('aria-hidden', 'true');
+      if (immediate === true) ov.innerHTML = '';
+      else setTimeout(function () { if (!ov.classList.contains('open')) ov.innerHTML = ''; }, 320);
+    }
+    activeSmClose = closeAll;
+    backBtn.onclick = function () { closeAll(); };
+    searchBtn.onclick = function () {
+      showLookup = !showLookup;
+      lookupBox.style.display = showLookup ? 'flex' : 'none';
+      if (showLookup) (sendMode === 'bank' ? accIn : vibaIn).focus();
+    };
+
+    function paintPeople() {
+      ppl.innerHTML = '';
+      var nb = el('button', 'sm-p new'); nb.type = 'button';
+      var nr = el('div', 'sm-ring');
+      nr.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+      nb.appendChild(nr); nb.appendChild(el('span', 0, 'New'));
+      nb.onclick = function () {
+        selected = null; showLookup = true;
+        lookupBox.style.display = 'flex';
+        accIn.value = ''; vibaIn.value = '';
+        lstat.className = 'sm-lstat';
+        lstat.textContent = sendMode === 'bank' ? 'Enter a 10-digit account number to pull up their profile' : 'Enter a @viba tag or 11-digit phone';
+        paintPop(); paintPeople(); paintAmount();
+        (sendMode === 'bank' ? accIn : vibaIn).focus();
+      };
+      ppl.appendChild(nb);
+
+      smContacts.forEach(function (c) {
+        var b = el('button', 'sm-p' + (selected && selected.id === c.id ? ' on' : ''));
+        b.type = 'button';
+        var ring = el('div', 'sm-ring');
+        var ava = el('div', 'sm-ava', smInitials(c.name));
+        ava.style.background = c.bg;
+        ring.appendChild(ava);
+        ring.appendChild(el('span', 'sm-chk', '✓'));
+        b.appendChild(ring);
+        b.appendChild(el('span', 0, c.first));
+        b.onclick = function () {
+          selected = Object.assign({}, c, { mode: sendMode });
+          errEl.textContent = '';
+          if (sendMode === 'bank') { if (c.bankCode) bankSel.value = c.bankCode; accIn.value = c.account; }
+          else { vibaIn.value = c.handle; }
+          lstat.className = 'sm-lstat';
+          lstat.textContent = '';
+          showLookup = false;
+          lookupBox.style.display = 'none';
+          paintPop(); paintPeople(); paintAmount();
+        };
+        ppl.appendChild(b);
+      });
+    }
+
+    function paintPop() {
+      popSlot.innerHTML = '';
+      if (!selected) return;
+      var card = el('div', 'sm-pop');
+      var aw = el('div', 'sm-pop-ava');
+      var ava = el('div', 'sm-ava', smInitials(selected.name));
+      ava.style.background = selected.bg;
+      aw.appendChild(ava);
+      aw.appendChild(el('span', 'sm-v', '✓'));
+      var info = el('div', 'sm-pop-info');
+      info.appendChild(el('div', 'sm-pop-name', selected.name));
+      var metaText = selected.mode === 'viba'
+        ? selected.handle + ' · viba instant · ₦0 fee'
+        : selected.bank + ' · ' + selected.account;
+      info.appendChild(el('div', 'sm-pop-meta', metaText));
+      var chg = el('button', 'sm-pop-chg', 'Change'); chg.type = 'button';
+      chg.onclick = function () {
+        showLookup = true;
+        lookupBox.style.display = 'flex';
+        (sendMode === 'bank' ? accIn : vibaIn).focus();
+      };
+      card.appendChild(aw); card.appendChild(info); card.appendChild(chg);
+      popSlot.appendChild(card);
+    }
+
+    function paintAmount() {
+      var val = Number(amtStr) || 0;
+      var formatted = smFormatNum(amtStr);
+      if (amtStr.indexOf('.') >= 0) {
+        var sp = formatted.split('.');
+        amtDisp.innerHTML = '₦' + sp[0] + '<span class="sm-dec">.' + (sp[1] || '') + '</span>';
+      } else {
+        amtDisp.innerHTML = '₦' + formatted + '<span class="sm-dec">.00</span>';
+      }
+      toLine.innerHTML = '';
+      if (selected) {
+        toLine.appendChild(document.createTextNode('to '));
+        var mini = el('span', 'sm-mini', smInitials(selected.name));
+        mini.style.background = selected.bg;
+        toLine.appendChild(mini);
+        toLine.appendChild(el('b', 0, selected.name));
+        toLine.appendChild(document.createTextNode(' · ' + (selected.handle || selected.bank)));
+      } else {
+        toLine.textContent = 'Enter an account number or pick someone above';
+      }
+      preBtns.forEach(function (p) {
+        p.el.classList.toggle('on', val === p.v);
+      });
+      var ready = !!selected && val > 0;
+      slideTrack.classList.toggle('disabled', !ready);
+      fromVal.textContent = 'viba Main · ' + naira(isNaN(bal) ? 0 : bal);
+    }
+
+    function setMode(m) {
+      sendMode = m;
+      segBank.classList.toggle('on', m === 'bank');
+      segViba.classList.toggle('on', m === 'viba');
+      bankFields.style.display = m === 'bank' ? 'flex' : 'none';
+      vibaFields.style.display = m === 'viba' ? 'flex' : 'none';
+      if (selected) {
+        var canSwitch = m === 'viba'
+          ? !!selected.handle
+          : (!!selected.bankCode && /^\d{10}$/.test(String(selected.account || '')));
+        if (canSwitch) {
+          selected = Object.assign({}, selected, { mode: m });
+          if (m === 'bank') { bankSel.value = selected.bankCode; accIn.value = selected.account; }
+          else { vibaIn.value = selected.handle; }
+        } else {
+          selected = null;
+        }
+        paintPop(); paintPeople(); paintAmount();
+      }
+      lstat.className = 'sm-lstat';
+      lstat.textContent = m === 'bank'
+        ? 'Enter a 10-digit account number to pull up their profile'
+        : 'Enter a @viba tag or 11-digit phone number';
+    }
+    segBank.onclick = function () { setMode('bank'); accIn.focus(); };
+    segViba.onclick = function () { setMode('viba'); vibaIn.focus(); };
+
+    function runBankLookup() {
+      accIn.value = accIn.value.replace(/\D/g, '').slice(0, 10);
+      var ac = accIn.value;
+      var bc = bankSel.value;
+      if (ac.length < 10) {
+        selected = null; paintPop(); paintPeople(); paintAmount();
+        lstat.className = 'sm-lstat';
+        lstat.textContent = ac.length ? (10 - ac.length) + ' more digits to verify account…' : 'Enter a 10-digit account number to pull up their profile';
+        return;
+      }
+      var seq = ++lookupSeq;
+      lstat.className = 'sm-lstat';
+      lstat.textContent = 'Looking up account profile…';
+      api('POST', '/api/bank/lookup', { accountNumber: ac, bankCode: bc }).then(function (d) {
+        if (seq !== lookupSeq) return;
+        var match = smContacts.find(function (c) { return c.account === ac; });
+        var bankObj = banks.find(function (b) { return b.code === bc; }) || { name: 'Nigerian Bank' };
+        if (match) {
+          selected = Object.assign({}, match, { bankCode: bc, bank: bankObj.name, mode: 'bank' });
+        } else {
+          var apiName = (d && d.accountName) ? d.accountName : 'ACCOUNT HOLDER';
+          var cleanName = apiName === 'DEMO ACCOUNT HOLDER' ? 'Tobi Johnson' : apiName;
+          selected = {
+            id: 'acc-' + ac,
+            first: cleanName.split(/\s+/)[0],
+            name: cleanName,
+            handle: '@' + cleanName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12),
+            bankCode: bc,
+            bank: bankObj.name,
+            account: ac,
+            bg: smPalette[Number(ac.slice(-1)) % smPalette.length],
+            mode: 'bank'
+          };
+        }
+        lstat.className = 'sm-lstat';
+        lstat.textContent = '';
+        showLookup = false;
+        lookupBox.style.display = 'none';
+        paintPop(); paintPeople(); paintAmount();
+      }).catch(function (x) {
+        if (seq !== lookupSeq) return;
+        selected = null;
+        lstat.className = 'sm-lstat err';
+        lstat.textContent = x.message || 'Account not found';
+        paintPop(); paintPeople(); paintAmount();
+      });
+    }
+    accIn.oninput = runBankLookup;
+    bankSel.onchange = function () { if (accIn.value.length === 10) runBankLookup(); };
+
+    function runVibaLookup() {
+      var v = vibaIn.value.trim();
+      if (!(/^\d{11}$/.test(v) || /^@[a-z0-9_]{3,}$/i.test(v))) {
+        selected = null; paintPop(); paintPeople(); paintAmount();
+        lstat.className = 'sm-lstat';
+        lstat.textContent = 'Enter a @viba tag (e.g. @tunde) or 11-digit phone';
+        return;
+      }
+      if (/0000$/.test(v)) {
+        selected = null; paintPop(); paintPeople(); paintAmount();
+        lstat.className = 'sm-lstat err';
+        lstat.textContent = 'Viba user not found';
+        return;
+      }
+      var match = smContacts.find(function (c) { return c.handle.toLowerCase() === v.toLowerCase(); });
+      if (match) {
+        selected = Object.assign({}, match, { mode: 'viba' });
+      } else {
+        var displayName = v.charAt(0) === '@'
+          ? v.slice(1).replace(/[_-]+/g, ' ').replace(/\b\w/g, function (ch) { return ch.toUpperCase(); })
+          : 'Viba User ' + v.slice(-4);
+        selected = {
+          id: 'vb-' + v,
+          first: displayName.split(/\s+/)[0],
+          name: displayName,
+          handle: v.charAt(0) === '@' ? v.toLowerCase() : '@viba' + v.slice(-4),
+          bank: 'viba Wallet',
+          account: v,
+          bg: smPalette[v.length % smPalette.length],
+          mode: 'viba'
+        };
+      }
+      lstat.className = 'sm-lstat';
+      lstat.textContent = '';
+      showLookup = false;
+      lookupBox.style.display = 'none';
+      paintPop(); paintPeople(); paintAmount();
+    }
+    vibaIn.oninput = runVibaLookup;
+
+    // Particle Orb Animation
+    var orbRaf = 0;
+    function startOrb() {
+      var ctx = orbCanvas.getContext('2d');
+      var w = orbCanvas.width, h = orbCanvas.height, cx = w / 2, cy = h / 2;
+      var pts = [];
+      for (var i = 0; i < 420; i++) {
+        var ang = Math.random() * Math.PI * 2;
+        var rad = Math.sqrt(Math.random()) * 92;
+        pts.push({
+          a: ang, r: rad,
+          sp: (0.012 + Math.random() * 0.024) * (i % 2 === 0 ? 1 : -1),
+          s: 1.5 + Math.random() * 2.6,
+          c: i % 5 === 0 ? '#1de354' : (i % 3 === 0 ? '#0fa84a' : (document.documentElement.dataset.theme === 'dark' ? '#eaf6ee' : '#112218'))
+        });
+      }
+      var t0 = performance.now();
+      function frame(now) {
+        var t = (now - t0) / 1000;
+        ctx.clearRect(0, 0, w, h);
+        var pulse = 1 + Math.sin(t * 7) * 0.04;
+        for (var i = 0; i < pts.length; i++) {
+          var p = pts[i];
+          p.a += p.sp * (1 + t * 0.5);
+          var rr = p.r * pulse;
+          var x = cx + Math.cos(p.a) * rr;
+          var y = cy + Math.sin(p.a) * rr;
+          ctx.globalAlpha = 0.35 + (p.r / 92) * 0.6;
+          ctx.fillStyle = p.c;
+          ctx.beginPath();
+          ctx.arc(x, y, p.s, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        orbRaf = requestAnimationFrame(frame);
+      }
+      orbRaf = requestAnimationFrame(frame);
+    }
+    function stopOrb() { cancelAnimationFrame(orbRaf); }
+
+    function showReceipt(sentAmt, recip, status, refCode, noteStr) {
+      var pending = status && !/^(success|successful|completed|paid)$/i.test(status);
+      rcptScr.innerHTML = '';
+      var rtop = el('div', 'sm-top');
+      var rx = el('button', 'sm-ic'); rx.type = 'button'; rx.setAttribute('aria-label', 'Close'); rx.textContent = '✕';
+      rx.onclick = function () { closeAll(); };
+      var rt = el('h3', 0, pending ? 'Processing' : 'Sent');
+      var rsh = el('button', 'sm-ic'); rsh.type = 'button'; rsh.setAttribute('aria-label', 'Copy receipt');
+      rsh.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4M12 2v13"/></svg>';
+      var summaryText = 'viba receipt: ' + naira(sentAmt) + ' sent to ' + recip.name + ' (' + (recip.mode === 'viba' ? recip.handle : recip.bank + ' ' + recip.account) + ') · Ref ' + refCode;
+      rsh.onclick = function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(summaryText).catch(function () {});
+        say('Receipt copied');
+      };
+      rtop.appendChild(rx); rtop.appendChild(rt); rtop.appendChild(rsh);
+      rcptScr.appendChild(rtop);
+
+      var wrap = el('div', 'sm-rcpt-wrap');
+      var card = el('div', 'sm-rcpt-card');
+      var rava = el('div', 'sm-r-ava');
+      var av = el('div', 'sm-ava', smInitials(recip.name)); av.style.background = recip.bg;
+      rava.appendChild(av);
+      rava.appendChild(el('span', 'sm-v', pending ? '…' : '✓'));
+      card.appendChild(rava);
+
+      var pAmt = sentAmt.toFixed(2).split('.');
+      var ramt = el('div', 'sm-r-amt');
+      ramt.innerHTML = '₦' + Number(pAmt[0]).toLocaleString('en-NG') + '<span>.' + pAmt[1] + '</span>';
+      card.appendChild(ramt);
+      card.appendChild(el('div', 'sm-r-to', 'SENT TO ' + recip.name.toUpperCase()));
+      var pill = el('div', 'sm-r-pill' + (pending ? ' p' : ''), pending ? 'Pending · Checking status' : '✓ Delivered instantly');
+      card.appendChild(pill);
+
+      var rows = el('div', 'sm-r-rows');
+      function addRow(lbl, val, withCopy) {
+        var r = el('div', 'sm-r-row');
+        r.appendChild(el('span', 0, lbl));
+        var st = el('strong', 0, val);
+        if (withCopy) {
+          var cb = el('button', 'sm-r-copy'); cb.type = 'button'; cb.setAttribute('aria-label', 'Copy reference');
+          cb.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+          cb.onclick = function () {
+            if (navigator.clipboard) navigator.clipboard.writeText(val).catch(function () {});
+            say('Reference copied');
+          };
+          st.appendChild(cb);
+        }
+        r.appendChild(st);
+        rows.appendChild(r);
+      }
+      addRow('From', 'viba Main · ' + naira(isNaN(bal) ? 0 : bal));
+      addRow('To', recip.mode === 'viba' ? recip.name + ' · ' + recip.handle : recip.bank + ' · ' + recip.account);
+      if (noteStr) addRow('Note', noteStr);
+      addRow('Fee', '₦0.00');
+      addRow('Reference', refCode, true);
+      card.appendChild(rows);
+      wrap.appendChild(card);
+      rcptScr.appendChild(wrap);
+
+      var btns = el('div', 'sm-r-btns');
+      var vr = el('button', 'sm-btn2', 'View receipt'); vr.type = 'button';
+      vr.onclick = function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(summaryText).catch(function () {});
+        say('Receipt copied to clipboard');
+      };
+      var dn = el('button', 'sm-btn1', 'Done'); dn.type = 'button';
+      dn.onclick = function () { closeAll(); };
+      btns.appendChild(vr); btns.appendChild(dn);
+      rcptScr.appendChild(btns);
+      rcptScr.classList.add('on');
+    }
+
+    var sendingNow = false;
+    function triggerSend() {
+      if (sendingNow) return;
+      errEl.textContent = '';
+      var val = Number(amtStr) || 0;
+      if (!selected) { errEl.textContent = 'Enter an account number or pick a recipient first.'; resetThumb(); return; }
+      if (!(val > 0)) { errEl.textContent = 'Enter an amount greater than ₦0.'; resetThumb(); return; }
+
+      sendingNow = true;
+      var recip = selected;
+      var noteVal = noteText.trim();
+      var refUse = txRef;
+      sendLabel.textContent = 'Sending to ' + recip.first + '…';
+      sendingScr.classList.add('on');
+      startOrb();
+
+      var minWait = sleep(920);
+      var req = recip.mode === 'viba'
+        ? Promise.resolve().then(function () {
+            if (DEMO) return spend('To Viba', { amount: val, ref: refUse });
+            return { status: 'SUCCESS', amount: val, fee: 0 };
+          })
+        : api('POST', '/api/transfer/bank', {
+            amount: val,
+            accountNumber: recip.account,
+            accountName: recip.name,
+            bankCode: recip.bankCode || '058',
+            narration: noteVal,
+            ref: refUse
+          });
+
+      Promise.all([req, minWait]).then(function (arr) {
+        stopOrb();
+        sendingScr.classList.remove('on');
+        sendingNow = false;
+        refresh();
+        if (!smContacts.some(function (c) { return c.account === recip.account; }) && recip.mode !== 'viba') {
+          smContacts.unshift(recip);
+        }
+        var d = arr[0] || {};
+        showReceipt(val, recip, d.status || 'SUCCESS', refUse.slice(0, 12).toUpperCase(), noteVal);
+      }).catch(function (x) {
+        stopOrb();
+        sendingScr.classList.remove('on');
+        sendingNow = false;
+        resetThumb();
+        errEl.textContent = /failed to fetch|networkerror/i.test(x.message)
+          ? "Can't reach the server. Check your connection."
+          : x.message;
+      });
+    }
+
+    // Draggable Slide to send
+    var dragging = false, startX = 0, curX = 0;
+    function maxDrag() { return Math.max(1, slideTrack.clientWidth - (thumb.offsetWidth + 8)); }
+    function resetThumb() {
+      curX = 0;
+      thumb.style.transition = 'transform .22s cubic-bezier(.22,1,.36,1)';
+      thumb.style.transform = 'translateX(0px)';
+      slideFill.style.width = '0px';
+      slideTxt.style.opacity = '1';
+    }
+    function setThumb(dx) {
+      var mx = maxDrag();
+      curX = Math.max(0, Math.min(dx, mx));
+      thumb.style.transition = 'none';
+      thumb.style.transform = 'translateX(' + curX + 'px)';
+      slideFill.style.width = (curX + 26) + 'px';
+      slideTxt.style.opacity = String(Math.max(0, 1 - (curX / mx) * 1.4));
+    }
+    thumb.addEventListener('pointerdown', function (e) {
+      if (slideTrack.classList.contains('disabled') || sendingNow) return;
+      dragging = true; startX = e.clientX - curX;
+      if (thumb.setPointerCapture) thumb.setPointerCapture(e.pointerId);
+    });
+    function onPointerMove(e) {
+      if (!dragging) return;
+      setThumb(e.clientX - startX);
+    }
+    function onPointerUp() {
+      if (!dragging) return;
+      dragging = false;
+      if (curX >= maxDrag() * 0.72) {
+        setThumb(maxDrag());
+        triggerSend();
+      } else {
+        resetThumb();
+      }
+    }
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+    slideTrack.addEventListener('keydown', function (e) {
+      if ((e.key === 'Enter' || e.key === ' ') && !slideTrack.classList.contains('disabled')) {
+        e.preventDefault();
+        triggerSend();
+      }
+    });
+
+    setMode(sendMode);
+    paintPeople();
+    paintPop();
+    paintAmount();
+    focusTimer = setTimeout(function () {
+      if (!closed && ov.classList.contains('open')) (sendMode === 'bank' ? accIn : vibaIn).focus();
+    }, 220);
+  }
+
+  flows['Send to bank'] = function () { openSendMoney('bank'); return false; };
+  flows['Send to Viba'] = function () { openSendMoney('viba'); return false; };
+
   initAuth();
 
   document.getElementById('sx').onclick = hide;
   sheet.addEventListener('click', function (e) { if (e.target === sheet) hide(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
-  window.VIBA = { open: function (n) { var f = flows[n]; if (!f) return false; f(); show(); return true; } };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (activeSmClose) activeSmClose();
+      hide();
+    }
+  });
+  window.VIBA = { open: function (n) { var f = flows[n]; if (!f) return false; if (f() !== false) show(); return true; } };
 
   if (!DEMO) { bal = NaN; paint(); refresh(); }
 })();
